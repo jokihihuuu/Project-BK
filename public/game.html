@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#3420a8">
+<title>Cyber Smart Run — Gameplay</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Orbitron:wght@600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/css/game.css">
+</head>
+<body class="game-page">
+<header class="game-top"><a href="/" class="game-brand">C<span>.</span> CYBER SMART RUN</a><div class="top-right"><span id="playerLabel">PLAYER</span><button id="soundToggle" class="sound-toggle" type="button" aria-pressed="true">🔊 SUARA</button><a href="/">KELUAR ✕</a></div></header>
+<main class="game-shell">
+<section id="gameIntro" class="panel intro-panel">
+ <p class="eyebrow">3D HAND CONTROL ENDLESS RUNNER</p><h1>SIAP BERLARI?</h1>
+ <p>Jadilah pengendali permainan dengan tanganmu sendiri. Arahkan telapak tangan ke kiri atau kanan untuk berpindah jalur. Angkat telapak untuk melompat dan turunkan untuk slide. Kumpulkan koin serta Mystery Box dan jadilah pengguna digital yang bijak!</p>
+ <div class="guide-grid">
+  <article><b>👈 Gerakkan tangan ke kiri</b><small>Posisikan tangan di sisi kiri area kamera untuk masuk jalur kiri.</small></article>
+  <article><b>👉 Gerakkan tangan ke kanan</b><small>Posisikan tangan di sisi kanan area kamera untuk masuk jalur kanan.</small></article>
+  <article><b>🙌 Angkat tangan</b><small>Angkat tangan ke area atas kamera untuk melompat melewati penghalang.</small></article>
+  <article><b>👇 Turunkan tangan</b><small>Gerakkan tangan ke area bawah kamera untuk slide melewati palang.</small></article>
+ </div>
+ <div class="camera-note"><b>Persiapan kamera</b><span>Gunakan Chrome atau Edge, izinkan akses kamera, pastikan pencahayaan cukup, dan posisikan satu tangan agar terlihat jelas. Tangan kanan atau kiri boleh digunakan. Kursor akan mengikuti ujung telunjuk.</span></div>
+ <button id="startCamera" class="yellow-btn">AKTIFKAN KAMERA & MULAI ▶</button>
+ <button id="startManual" class="outline-btn">MAIN TANPA KAMERA</button>
+ <p class="privacy-note">Video diproses langsung di browser dan tidak dikirim ke server. Hand tracking membutuhkan internet saat memuat library dan model pertama kali. Gunakan tombol panah jika kamera bermasalah.</p>
+</section>
+
+<section id="playArea" class="play-area hidden">
+ <div class="hud">
+  <div><small>WAKTU</small><b id="timer">05:00</b></div><div><small>SKOR</small><b id="score">0</b></div><div><small>KOIN</small><b id="coinCount">0</b></div><div><small>MYSTERY BOX</small><b id="boxCount">0</b></div><div class="life-stat"><small>NYAWA</small><b id="lifeCount" aria-label="3 dari 3 nyawa tersisa">♥ ♥ ♥</b></div>
+ </div>
+ <div class="camera-stage" id="cameraStage">
+  <video id="cameraVideo" autoplay playsinline muted></video>
+  <canvas id="gameCanvas" aria-label="Lingkungan permainan endless runner tiga dimensi"></canvas>
+  <div class="stage-vignette"></div>
+  <div class="tracking-status" id="trackingStatus"><i></i> KAMERA BELUM AKTIF</div>
+  <div class="stage-hint" id="stageHint">ARAHKAN TANGAN · KURSOR MENGIKUTI TELUNJUK</div>
+  <div class="hand-cursor hidden" id="handCursor"><span></span><b>ANDA</b></div>
+  <div class="hand-help" id="handHelp">KIRI ← · TENGAH · KANAN →<br><small>ANGKAT: LOMPAT · TURUNKAN: SLIDE</small></div>
+  <div class="quiz-modal hidden" id="quizModal"><div class="quiz-box"><p class="eyebrow">🎁 MYSTERY BOX DITEMUKAN!</p><h2 id="quizCategory">TANTANGAN DIGITAL</h2><p id="quizPrompt"></p><div id="quizOptions" class="quiz-options"></div><div id="quizFeedback" class="quiz-feedback hidden"><b id="feedbackTitle"></b><p id="feedbackExplanation"></p><button id="continueGame" class="yellow-btn" type="button">LANJUTKAN PERMAINAN ▶</button></div><small id="quizInstruction">Pilih satu jawaban. Hasil benar/salah dan pembahasan akan muncul setelah Game Over.</small></div></div>
+  <div class="countdown-overlay hidden" id="countdownOverlay"><b id="countdownNumber">3</b><span>BERSIAPLAH!</span><small>GUNAKAN GERAKAN TANGANMU</small></div>
+ </div>
+ <div class="game-controls"><span>← → PINDAH JALUR</span><span>↑ LOMPAT</span><span>↓ SLIDE</span><button id="gameSoundToggle" class="outline-btn" type="button">🔊 SUARA</button><button id="fullscreenBtn" class="outline-btn">⛶ FULLSCREEN</button><button id="pauseBtn" class="outline-btn">Ⅱ PAUSE</button><button id="endBtn" class="outline-btn">AKHIRI</button></div>
+</section>
+
+<section id="resultArea" class="panel result-panel hidden">
+ <p class="eyebrow">CYBER SMART RUN</p><h1>PERMAINAN SELESAI!</h1><p id="resultGreeting">Terima kasih sudah bermain.</p>
+ <div class="stats-grid"><article><b id="finalCoins">0</b><small>TOTAL KOIN</small></article><article><b id="finalBoxes">0</b><small>MYSTERY BOX</small></article><article><b id="finalCorrect">0</b><small>JAWABAN BENAR</small></article><article><b id="finalWrong">0</b><small>JAWABAN SALAH</small></article><article class="score-stat"><b id="finalScore">0</b><small>TOTAL SKOR</small></article></div>
+ <div class="review-block"><h2>HASIL JAWABAN</h2><p class="muted">Semua pertanyaan yang berhasil dijawab akan ditampilkan bersama jawabanmu, kunci jawaban, pembahasan dari materi BK, dan pesan motivasi. Kamu dapat menutup bagian tertentu jika ingin.</p><div class="review-tabs"><button class="review-tab active" data-filter="all">SEMUA</button><button class="review-tab" data-filter="correct">BENAR</button><button class="review-tab" data-filter="wrong">SALAH</button></div><div id="answerReview"></div></div>
+ <form id="reflectionForm" class="reflection-form"><h2>REFLEKSI DIRI</h2><p class="muted">Tuliskan pendapatmu dengan jujur. Jawaban ini akan menjadi bahan diskusi bersama guru BK.</p>
+  <label for="reflection1">1. Apa hal baru yang kamu pelajari dari permainan ini?</label><textarea id="reflection1" maxlength="1200" required></textarea>
+  <label for="reflection2">2. Apa yang akan kamu lakukan ketika melihat cyberbullying?</label><textarea id="reflection2" maxlength="1200" required></textarea>
+  <label for="reflection3">3. Perubahan positif apa yang akan kamu terapkan saat menggunakan media sosial?</label><textarea id="reflection3" maxlength="1200" required></textarea>
+  <button class="yellow-btn" id="submitResult" type="submit">KIRIM HASIL & REFLEKSI ✓</button>
+ </form>
+ <div id="thankYou" class="thank-you hidden"><h2>JADILAH PENGGUNA DIGITAL YANG BIJAK! 💛</h2><p>Berpikir sebelum mengunggah, menjaga privasi, memeriksa informasi, dan menghargai orang lain adalah langkah kecil yang membawa dampak besar.</p><a href="/" class="yellow-btn">KEMBALI KE BERANDA ↗</a></div>
+</section>
+</main>
+<script type="module" src="/js/game.js"></script>
+</body></html>
