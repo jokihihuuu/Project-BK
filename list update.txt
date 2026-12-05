@@ -1,0 +1,5 @@
+- Bentuk Karakter
+- keakuratan gerakkan tangan
+- design detail halaman
+- deploy
+- penyempurnaan logika game

@@ -1,59 +1,328 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#3420a8">
-<title>Cyber Smart Run — Gameplay</title>
-<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Orbitron:wght@600;700;800;900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/css/game.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#101B35">
+  <title>Cyber Smart Run — Gameplay</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@700;800&family=Nunito:wght@400;600;700;800;900&family=Orbitron:wght@600;700;800;900&family=Rubik:ital,wght@0,400;0,500;0,700;0,800;0,900;1,400;1,500;1,700;1,800;1,900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/game.css">
 </head>
 <body class="game-page">
-<header class="game-top"><a href="/" class="game-brand">C<span>.</span> CYBER SMART RUN</a><div class="top-right"><span id="playerLabel">PLAYER</span><button id="soundToggle" class="sound-toggle" type="button" aria-pressed="true">🔊 SUARA</button><a href="/">KELUAR ✕</a></div></header>
-<main class="game-shell">
-<section id="gameIntro" class="panel intro-panel">
- <p class="eyebrow">3D HAND CONTROL ENDLESS RUNNER</p><h1>SIAP BERLARI?</h1>
- <p>Jadilah pengendali permainan dengan tanganmu sendiri. Arahkan telapak tangan ke kiri atau kanan untuk berpindah jalur. Angkat telapak untuk melompat dan turunkan untuk slide. Kumpulkan koin serta Mystery Box dan jadilah pengguna digital yang bijak!</p>
- <div class="guide-grid">
-  <article><b>👈 Gerakkan tangan ke kiri</b><small>Posisikan tangan di sisi kiri area kamera untuk masuk jalur kiri.</small></article>
-  <article><b>👉 Gerakkan tangan ke kanan</b><small>Posisikan tangan di sisi kanan area kamera untuk masuk jalur kanan.</small></article>
-  <article><b>🙌 Angkat tangan</b><small>Angkat tangan ke area atas kamera untuk melompat melewati penghalang.</small></article>
-  <article><b>👇 Turunkan tangan</b><small>Gerakkan tangan ke area bawah kamera untuk slide melewati palang.</small></article>
- </div>
- <div class="camera-note"><b>Persiapan kamera</b><span>Gunakan Chrome atau Edge, izinkan akses kamera, pastikan pencahayaan cukup, dan posisikan satu tangan agar terlihat jelas. Tangan kanan atau kiri boleh digunakan. Kursor akan mengikuti ujung telunjuk.</span></div>
- <button id="startCamera" class="yellow-btn">AKTIFKAN KAMERA & MULAI ▶</button>
- <button id="startManual" class="outline-btn">MAIN TANPA KAMERA</button>
- <p class="privacy-note">Video diproses langsung di browser dan tidak dikirim ke server. Hand tracking membutuhkan internet saat memuat library dan model pertama kali. Gunakan tombol panah jika kamera bermasalah.</p>
-</section>
+  <header class="game-top">
+    <div class="gt-inner">
+      <a href="/" class="game-brand"><span class="gt-badge">C.</span> CYBER SMART <span class="gt-run">RUN</span></a>
+      <div class="top-right">
+        <span id="playerLabel" class="gt-player">PLAYER</span>
+        <button id="soundToggle" class="sound-toggle gt-sound" type="button" aria-pressed="true">🔊 SUARA</button>
+        <a href="/" class="gt-exit">KELUAR ✕</a>
+      </div>
+    </div>
+  </header>
 
-<section id="playArea" class="play-area hidden">
- <div class="hud">
-  <div><small>WAKTU</small><b id="timer">05:00</b></div><div><small>SKOR</small><b id="score">0</b></div><div><small>KOIN</small><b id="coinCount">0</b></div><div><small>MYSTERY BOX</small><b id="boxCount">0</b></div><div class="life-stat"><small>NYAWA</small><b id="lifeCount" aria-label="3 dari 3 nyawa tersisa">♥ ♥ ♥</b></div>
- </div>
- <div class="camera-stage" id="cameraStage">
-  <video id="cameraVideo" autoplay playsinline muted></video>
-  <canvas id="gameCanvas" aria-label="Lingkungan permainan endless runner tiga dimensi"></canvas>
-  <div class="stage-vignette"></div>
-  <div class="tracking-status" id="trackingStatus"><i></i> KAMERA BELUM AKTIF</div>
-  <div class="stage-hint" id="stageHint">ARAHKAN TANGAN · KURSOR MENGIKUTI TELUNJUK</div>
-  <div class="hand-cursor hidden" id="handCursor"><span></span><b>ANDA</b></div>
-  <div class="hand-help" id="handHelp">KIRI ← · TENGAH · KANAN →<br><small>ANGKAT: LOMPAT · TURUNKAN: SLIDE</small></div>
-  <div class="quiz-modal hidden" id="quizModal"><div class="quiz-box"><p class="eyebrow">🎁 MYSTERY BOX DITEMUKAN!</p><h2 id="quizCategory">TANTANGAN DIGITAL</h2><p id="quizPrompt"></p><div id="quizOptions" class="quiz-options"></div><div id="quizFeedback" class="quiz-feedback hidden"><b id="feedbackTitle"></b><p id="feedbackExplanation"></p><button id="continueGame" class="yellow-btn" type="button">LANJUTKAN PERMAINAN ▶</button></div><small id="quizInstruction">Pilih satu jawaban. Hasil benar/salah dan pembahasan akan muncul setelah Game Over.</small></div></div>
-  <div class="countdown-overlay hidden" id="countdownOverlay"><b id="countdownNumber">3</b><span>BERSIAPLAH!</span><small>GUNAKAN GERAKAN TANGANMU</small></div>
- </div>
- <div class="game-controls"><span>← → PINDAH JALUR</span><span>↑ LOMPAT</span><span>↓ SLIDE</span><button id="gameSoundToggle" class="outline-btn" type="button">🔊 SUARA</button><button id="fullscreenBtn" class="outline-btn">⛶ FULLSCREEN</button><button id="pauseBtn" class="outline-btn">Ⅱ PAUSE</button><button id="endBtn" class="outline-btn">AKHIRI</button></div>
-</section>
+  <main class="game-shell">
+    <section id="gameIntro" class="cs-intro">
+      <div class="cs-card">
+        <div class="cs-strip"></div>
+        <div class="cs-body">
+          <header class="cs-hero">
+            <span class="cs-pill">✦ 3D HAND CONTROL ENDLESS RUNNER ★</span>
+            <h1>SIAP <span>BERLARI?</span></h1>
+            <p>Kendalikan pelari 3D dengan gerakan tanganmu di depan kamera. Arahkan telapak tangan ke kiri atau kanan untuk pindah jalur, angkat untuk melompat, dan turunkan untuk seluncur sambil mengumpulkan koin serta Mystery Box tantangan literasi digital.</p>
+            <div class="cs-picked">PELARI DIPILIH: <b id="selectedCharacterLabel">ARKA</b></div>
+          </header>
 
-<section id="resultArea" class="panel result-panel hidden">
- <p class="eyebrow">CYBER SMART RUN</p><h1>PERMAINAN SELESAI!</h1><p id="resultGreeting">Terima kasih sudah bermain.</p>
- <div class="stats-grid"><article><b id="finalCoins">0</b><small>TOTAL KOIN</small></article><article><b id="finalBoxes">0</b><small>MYSTERY BOX</small></article><article><b id="finalCorrect">0</b><small>JAWABAN BENAR</small></article><article><b id="finalWrong">0</b><small>JAWABAN SALAH</small></article><article class="score-stat"><b id="finalScore">0</b><small>TOTAL SKOR</small></article></div>
- <div class="review-block"><h2>HASIL JAWABAN</h2><p class="muted">Semua pertanyaan yang berhasil dijawab akan ditampilkan bersama jawabanmu, kunci jawaban, pembahasan dari materi BK, dan pesan motivasi. Kamu dapat menutup bagian tertentu jika ingin.</p><div class="review-tabs"><button class="review-tab active" data-filter="all">SEMUA</button><button class="review-tab" data-filter="correct">BENAR</button><button class="review-tab" data-filter="wrong">SALAH</button></div><div id="answerReview"></div></div>
- <form id="reflectionForm" class="reflection-form"><h2>REFLEKSI DIRI</h2><p class="muted">Tuliskan pendapatmu dengan jujur. Jawaban ini akan menjadi bahan diskusi bersama guru BK.</p>
-  <label for="reflection1">1. Apa hal baru yang kamu pelajari dari permainan ini?</label><textarea id="reflection1" maxlength="1200" required></textarea>
-  <label for="reflection2">2. Apa yang akan kamu lakukan ketika melihat cyberbullying?</label><textarea id="reflection2" maxlength="1200" required></textarea>
-  <label for="reflection3">3. Perubahan positif apa yang akan kamu terapkan saat menggunakan media sosial?</label><textarea id="reflection3" maxlength="1200" required></textarea>
-  <button class="yellow-btn" id="submitResult" type="submit">KIRIM HASIL & REFLEKSI ✓</button>
- </form>
- <div id="thankYou" class="thank-you hidden"><h2>JADILAH PENGGUNA DIGITAL YANG BIJAK! 💛</h2><p>Berpikir sebelum mengunggah, menjaga privasi, memeriksa informasi, dan menghargai orang lain adalah langkah kecil yang membawa dampak besar.</p><a href="/" class="yellow-btn">KEMBALI KE BERANDA ↗</a></div>
-</section>
-</main>
-<script type="module" src="/js/game.js"></script>
-</body></html>
+          <section class="cs-char-box" aria-label="Pilihan karakter pelari">
+            <div class="cs-char-art">
+              <img id="charPreviewImg" src="/assets/arka.svg" alt="Karakter Arka">
+            </div>
+            <div class="cs-char-info">
+              <span class="cs-char-tag">KARAKTER UTAMA</span>
+              <h2 id="charNameTitle">ARKA</h2>
+              <p id="charDescText">Pelari penuh semangat yang sigap berpindah jalur dan melompati jebakan informasi palsu di dunia maya.</p>
+              <div class="cs-switch" role="group" aria-label="Pilih karakter Arka atau Luna">
+                <button type="button" class="cs-char-btn active" data-char="male" aria-pressed="true">ARKA</button>
+                <button type="button" class="cs-char-btn" data-char="female" aria-pressed="false">LUNA</button>
+              </div>
+            </div>
+          </section>
+
+          <section class="cs-guides" aria-label="Panduan gerakan tangan">
+            <article class="cs-guide-card">
+              <img src="/assets/kiri.svg" alt="">
+              <span class="cs-gbadge g-cyan">JALUR KIRI</span>
+              <h2>Gerak Kiri</h2>
+              <p>Geser tangan ke sisi kiri kamera untuk masuk jalur kiri.</p>
+            </article>
+            <article class="cs-guide-card">
+              <img src="/assets/tengah.svg" alt="">
+              <span class="cs-gbadge g-blue">JALUR TENGAH</span>
+              <h2>Posisi Tengah</h2>
+              <p>Kembalikan tangan ke tengah kamera untuk menjaga jalur tengah.</p>
+            </article>
+            <article class="cs-guide-card">
+              <img src="/assets/kanan.svg" alt="">
+              <span class="cs-gbadge g-cyan">JALUR KANAN</span>
+              <h2>Gerak Kanan</h2>
+              <p>Geser tangan ke sisi kanan kamera untuk masuk jalur kanan.</p>
+            </article>
+            <article class="cs-guide-card">
+              <img src="/assets/lompat.svg" alt="">
+              <span class="cs-gbadge g-yellow">LOMPAT</span>
+              <h2>Angkat Tangan</h2>
+              <p>Angkat tangan ke area atas kamera untuk melompati rintangan.</p>
+            </article>
+            <article class="cs-guide-card">
+              <img src="/assets/seluncur.svg" alt="">
+              <span class="cs-gbadge g-pink">SELUNCUR</span>
+              <h2>Turunkan Tangan</h2>
+              <p>Turunkan tangan ke area bawah kamera untuk seluncur melewati palang.</p>
+            </article>
+          </section>
+
+          <aside class="cs-camera-card">
+            <div class="cs-cam-top">
+              <span class="cs-cam-ico" aria-hidden="true">📷</span>
+              <h2>PERSIAPAN KAMERA</h2>
+              <span class="cs-local-badge">PROSES LOKAL DI BROWSER</span>
+            </div>
+            <p>Gunakan Chrome atau Edge dengan pencahayaan yang cukup dan posisikan satu tangan (kanan atau kiri) agar jelas terlihat. Kursor akan mengikuti ujung telunjuk, sementara seluruh frame kamera diproses langsung di perangkatmu.</p>
+          </aside>
+
+          <div class="cs-start-area">
+            <div class="cs-start-btns">
+              <button id="startCamera" type="button" class="cs-btn cs-btn-primary">AKTIFKAN KAMERA &amp; MULAI ▶</button>
+              <button id="startManual" type="button" class="cs-btn cs-btn-secondary">MAIN TANPA KAMERA</button>
+            </div>
+            <div id="briefingStatus" class="cs-status hidden" role="status"></div>
+            <p class="cs-foot">Hand tracking memerlukan koneksi internet saat memuat library dan model pada kunjungan pertama. Jika kamera terkendala, gunakan tombol panah keyboard.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <script>
+      (function () {
+        var cam = document.getElementById('startCamera');
+        var man = document.getElementById('startManual');
+        var st = document.getElementById('briefingStatus');
+        var labelEl = document.getElementById('selectedCharacterLabel');
+        var imgEl = document.getElementById('charPreviewImg');
+        var nameEl = document.getElementById('charNameTitle');
+        var descEl = document.getElementById('charDescText');
+        var btns = Array.prototype.slice.call(document.querySelectorAll('.cs-char-btn'));
+
+        var META = {
+          male: {
+            name: 'ARKA',
+            img: '/assets/arka.svg',
+            desc: 'Pelari penuh semangat yang sigap berpindah jalur dan melompati jebakan informasi palsu di dunia maya.'
+          },
+          female: {
+            name: 'LUNA',
+            img: '/assets/luna.svg',
+            desc: 'Pelari cekatan yang cermat mengenali jejak digital, menjaga etika bermedia sosial, dan menaklukkan tantangan.'
+          }
+        };
+
+        function norm(v) {
+          var s = String(v || '').toLowerCase();
+          if (s === 'female' || s === 'luna') return 'female';
+          if (s === 'male' || s === 'arka') return 'male';
+          return null;
+        }
+
+        function readInitial() {
+          try {
+            var a = norm(sessionStorage.getItem('cyberSmartCharacter'));
+            if (a) return a;
+            var rawPlayer = sessionStorage.getItem('cyberSmartPlayer');
+            if (rawPlayer) {
+              var p = JSON.parse(rawPlayer);
+              var b = p && norm(p.character || p.characterName);
+              if (b) return b;
+            }
+            var c = norm(localStorage.getItem('cyber-smart-character'));
+            if (c) return c;
+          } catch (e) {}
+          return 'male';
+        }
+
+        function applyChar(g, emitEvent) {
+          var key = norm(g) || 'male';
+          var info = META[key];
+          try { sessionStorage.setItem('cyberSmartCharacter', key); } catch (e) {}
+          try { localStorage.setItem('cyber-smart-character', key); } catch (e) {}
+          try {
+            var rawPlayer = sessionStorage.getItem('cyberSmartPlayer');
+            if (rawPlayer) {
+              var p = JSON.parse(rawPlayer);
+              if (p && typeof p === 'object') {
+                p.character = key;
+                p.characterName = key === 'female' ? 'Luna' : 'Arka';
+                sessionStorage.setItem('cyberSmartPlayer', JSON.stringify(p));
+              }
+            }
+          } catch (e) {}
+
+          if (labelEl) labelEl.textContent = info.name;
+          if (nameEl) nameEl.textContent = info.name;
+          if (descEl) descEl.textContent = info.desc;
+          if (imgEl) {
+            imgEl.src = info.img;
+            imgEl.alt = 'Karakter ' + info.name;
+          }
+          btns.forEach(function (btn) {
+            var isSel = btn.getAttribute('data-char') === key;
+            btn.classList.toggle('active', isSel);
+            btn.setAttribute('aria-pressed', String(isSel));
+          });
+
+          if (emitEvent) {
+            window.dispatchEvent(new CustomEvent('cyber-character', { detail: key }));
+          }
+        }
+
+        btns.forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            applyChar(btn.getAttribute('data-char'), true);
+          });
+        });
+
+        applyChar(readInitial(), false);
+
+        if (cam && man && st) {
+          function show(t) {
+            st.textContent = t;
+            st.classList.remove('hidden');
+          }
+          cam.addEventListener('click', function () {
+            show('Mengaktifkan kamera & memuat model hand tracking...');
+          });
+          man.addEventListener('click', function () {
+            show('Memulai permainan dengan kontrol tombol panah keyboard!');
+          });
+          new MutationObserver(function () {
+            if (!cam.disabled) st.classList.add('hidden');
+          }).observe(cam, { attributes: true, attributeFilter: ['disabled'] });
+        }
+      })();
+    </script>
+
+    <section id="playArea" class="play-area hidden">
+      <div class="camera-stage" id="cameraStage">
+        <canvas id="gameCanvas" aria-label="Lingkungan permainan endless runner tiga dimensi"></canvas>
+        <div class="stage-vignette"></div>
+        <div class="lane-guide hidden" id="laneGuide" aria-hidden="true"><i></i><i></i><i></i></div>
+
+        <div class="hud">
+          <div title="Waktu"><span class="ico">⏱</span><b id="timer">05:00</b></div>
+          <div title="Skor"><span class="ico">⭐</span><b id="score">0</b></div>
+          <div title="Koin"><span class="ico">🪙</span><b id="coinCount">0</b></div>
+          <div title="Mystery Box"><span class="ico">🎁</span><b id="boxCount">0</b></div>
+          <div class="life-stat" title="Nyawa"><b id="lifeCount" aria-label="3 dari 3 nyawa tersisa">♥ ♥ ♥</b></div>
+        </div>
+
+        <div class="tracking-status" id="trackingStatus"><i></i> KAMERA BELUM AKTIF</div>
+        <div class="cam-pip" id="camPip"><span class="cam-label">CAM</span><video id="cameraVideo" autoplay playsinline muted></video></div>
+        <div class="stage-hint" id="stageHint">BUKA TELAPAK: KIRI / TENGAH / KANAN · L: LOMPAT · KEPAL: GULING</div>
+        <div class="hand-cursor hidden" id="handCursor"><span></span><b>ANDA</b></div>
+        <div class="hand-help" id="handHelp">KIRI ← · TENGAH · KANAN →<br><small>ANGKAT: LOMPAT · TURUNKAN: SLIDE</small></div>
+
+        <div class="quiz-modal hidden" id="quizModal">
+          <div class="quiz-box">
+            <p class="eyebrow">🎁 MYSTERY BOX DITEMUKAN!</p>
+            <h2 id="quizCategory">TANTANGAN DIGITAL</h2>
+            <p id="quizPrompt"></p>
+            <div id="quizOptions" class="quiz-options"></div>
+            <div id="quizFeedback" class="quiz-feedback hidden">
+              <b id="feedbackTitle"></b>
+              <p id="feedbackExplanation"></p>
+              <button id="continueGame" class="yellow-btn" type="button">LANJUTKAN PERMAINAN ▶</button>
+            </div>
+            <small id="quizInstruction">Pilih satu jawaban. Hasil benar/salah dan pembahasan akan muncul setelah Game Over.</small>
+            <div id="gestureBadge" class="gesture-badge hidden" data-phase="options" aria-live="polite">
+              <div class="gb-guide">
+                <figure data-g="A"><img src="/assets/A.svg" alt="" loading="lazy" decoding="async"><figcaption>1 JARI = A</figcaption></figure>
+                <figure data-g="B"><img src="/assets/B.svg" alt="" loading="lazy" decoding="async"><figcaption>2 JARI = B</figcaption></figure>
+                <figure data-g="C"><img src="/assets/C.svg" alt="" loading="lazy" decoding="async"><figcaption>3 JARI = C</figcaption></figure>
+                <figure data-g="CONTINUE"><img src="/assets/lanjutkan_permainan.svg" alt="" loading="lazy" decoding="async"><figcaption>👍 = LANJUT</figcaption></figure>
+              </div>
+              <div class="gb-live"><span id="gestureLabel">—</span><i class="gb-bar"><b id="gestureBar"></b></i></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="countdown-overlay hidden" id="countdownOverlay">
+          <b id="countdownNumber">3</b>
+          <span>BERSIAPLAH!</span>
+          <small>GUNAKAN GERAKAN TANGANMU</small>
+        </div>
+
+        <div class="game-controls">
+          <div class="gc-group">
+            <button id="fullscreenBtn" class="gc-btn" type="button" aria-label="Fullscreen">⛶</button>
+            <button id="gameSoundToggle" class="gc-btn" type="button" aria-label="Suara">🔊</button>
+          </div>
+          <div class="gc-group">
+            <button id="pauseBtn" class="gc-btn" type="button" aria-label="Pause">Ⅱ</button>
+            <button id="endBtn" class="gc-btn gc-end" type="button" aria-label="Akhiri">✕</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="resultArea" class="rs-screen hidden">
+      <div class="rs-card">
+        <div class="rs-strip"></div>
+        <div class="rs-body">
+          <header class="rs-head">
+            <span class="rs-badge">CYBER SMART RUN</span>
+            <h1>PERMAINAN <span>SELESAI!</span></h1>
+            <p id="resultGreeting">Hebat! Berikut hasil permainanmu.</p>
+          </header>
+
+          <section class="rs-stats" aria-label="Ringkasan skor dan koin">
+            <article class="rs-stat"><b id="finalCoins">0</b><span>TOTAL KOIN</span></article>
+            <article class="rs-stat"><b id="finalBoxes">0</b><span>MYSTERY BOX</span></article>
+            <article class="rs-stat rs-cyan"><b id="finalCorrect">0</b><span>JAWABAN BENAR</span></article>
+            <article class="rs-stat rs-red"><b id="finalWrong">0</b><span>JAWABAN SALAH</span></article>
+            <article class="rs-stat rs-gold"><b id="finalScore">0</b><span>TOTAL SKOR</span></article>
+          </section>
+
+          <section class="rs-section">
+            <h2>HASIL JAWABAN</h2>
+            <p class="rs-desc">Semua pertanyaan yang berhasil dijawab ditampilkan bersama jawabanmu, kunci jawaban, pembahasan materi BK, dan pesan motivasi. Kamu dapat menutup bagian tertentu jika ingin.</p>
+            <div class="rs-tabs" role="tablist" aria-label="Filter hasil jawaban">
+              <button type="button" class="review-tab active" data-filter="all">SEMUA</button>
+              <button type="button" class="review-tab" data-filter="correct">BENAR</button>
+              <button type="button" class="review-tab" data-filter="wrong">SALAH</button>
+            </div>
+            <div id="answerReview"></div>
+          </section>
+
+          <section class="rs-section">
+            <h2>REFLEKSI DIRI</h2>
+            <p class="rs-desc">Tuliskan pendapatmu dengan jujur. Jawaban ini akan menjadi bahan diskusi bersama guru BK.</p>
+            <form id="reflectionForm" class="rs-form">
+              <label><span>1. Apa hal baru yang kamu pelajari dari permainan ini?</span><textarea id="reflection1" rows="3" required placeholder="Tulis jawabanmu di sini..."></textarea></label>
+              <label><span>2. Apa yang akan kamu lakukan ketika melihat cyberbullying?</span><textarea id="reflection2" rows="3" required placeholder="Tulis jawabanmu di sini..."></textarea></label>
+              <label><span>3. Perubahan positif apa yang akan kamu terapkan saat menggunakan media sosial?</span><textarea id="reflection3" rows="3" required placeholder="Tulis jawabanmu di sini..."></textarea></label>
+              <button id="submitResult" type="submit" class="rs-submit">KIRIM HASIL &amp; REFLEKSI ✓</button>
+            </form>
+            <div id="thankYou" class="rs-thanks hidden" role="status">
+              Terima kasih! Hasil permainan dan refleksimu telah dikirim ke Portal BK.
+              <a href="/">Kembali ke beranda</a>
+            </div>
+          </section>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script type="importmap">{"imports":{"three":"/vendor/three/three.module.js"}}</script>
+  <script type="module" src="/js/game.js"></script>
+</body>
+</html>
