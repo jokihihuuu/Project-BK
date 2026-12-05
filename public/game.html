@@ -4,215 +4,618 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#101B35">
-  <title>Cyber Smart Run — Gameplay</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="shortcut icon" href="/favicon.svg">
+  <title>Cyber Smart Run - Gameplay</title>
+  
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'comic-yellow': '#FFD52A',
+        'on-comic-yellow': '#101B35',
+        'electric-blue': '#1677FF',
+        'comic-red': '#F04438',
+        'deep-navy': '#101B35',
+        'cyan-accent': '#24D8E8',
+        'light-cream': '#FFF8E8',
+        'arcade-blue': '#1478FF',
+        'arcade-navy': '#101638',
+        'arcade-red': '#F04444',
+        'arcade-yellow': '#FFD43B',
+        'arcade-light-blue': '#BCE6FF',
+        'arcade-black': '#151515',
+        'light-primary': '#0059C7',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#D9E2FF',
+        'light-on-primary-container': '#001A43',
+        'light-secondary': '#FFD52A',
+        'light-on-secondary': '#101B35',
+        'light-secondary-container': '#FFF0C7',
+        'light-on-secondary-container': '#231B00',
+        'light-tertiary': '#BA1A17',
+        'light-on-tertiary': '#FFFFFF',
+        'light-surface': '#FFF8E8',
+        'light-on-surface': '#101B35',
+        'light-surface-variant': '#FFFFFF',
+        'light-on-surface-variant': '#25304B',
+        'light-outline': '#101B35',
+        'dark-primary': '#528DFF',
+        'dark-on-primary': '#001A43',
+        'dark-surface': '#101B35',
+        'dark-on-surface': '#FFFFFF',
+        'dark-surface-variant': '#25304B',
+        'dark-on-surface-variant': '#DAE2FF',
+        'dark-outline': '#FFD52A',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '64px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Bricolage Grotesque"', 'sans-serif'],
+        'headline': ['"Bricolage Grotesque"', 'sans-serif'],
+        'title': ['"Rubik"', 'sans-serif'],
+        'body': ['"Rubik"', 'sans-serif'],
+        'label': ['"Rubik"', 'sans-serif'],
+        'arcade': ['"Archivo Black"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['56px', { lineHeight: '60px', letterSpacing: '-1px', fontWeight: '800' }],
+        'display-lg-mobile': ['32px', { lineHeight: '36px', letterSpacing: '-0.5px', fontWeight: '800' }],
+        'headline-lg': ['40px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '800' }],
+        'headline-lg-mobile': ['28px', { lineHeight: '32px', letterSpacing: '-0.25px', fontWeight: '800' }],
+        'headline-md': ['24px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '800' }],
+        'title-lg': ['20px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '700' }],
+        'body-lg': ['18px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['15px', { lineHeight: '20px', letterSpacing: '0.5px', fontWeight: '700' }],
+        'label-sm': ['13px', { lineHeight: '18px', letterSpacing: '0.5px', fontWeight: '700' }],
+        'arcade-display': ['54px', { lineHeight: '60px', letterSpacing: '0px', fontWeight: '400' }],
+        'arcade-display-mobile': ['32px', { lineHeight: '38px', letterSpacing: '0px', fontWeight: '400' }],
+        'arcade-heading': ['38px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '400' }],
+        'arcade-heading-mobile': ['26px', { lineHeight: '32px', letterSpacing: '-0.25px', fontWeight: '400' }],
+        'arcade-body': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '240ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@700;800&family=Nunito:wght@400;600;700;800;900&family=Orbitron:wght@600;700;800;900&family=Rubik:ital,wght@0,400;0,500;0,700;0,800;0,900;1,400;1,500;1,700;1,800;1,900&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/css/game.css">
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@700;800&family=Rubik:ital,wght@0,400;0,500;0,700;1,700&family=Space+Mono:wght@700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+<link rel="stylesheet" href="/css/game.css">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    .comic-shadow { box-shadow: 4px 4px 0px #101B35; }
+    .comic-shadow-lg { box-shadow: 6px 6px 0px #101B35; }
+    .comic-shadow-xl { box-shadow: 8px 8px 0px #101B35; }
+    .comic-shadow-black { box-shadow: 5px 5px 0px #151515; }
+    .comic-shadow-hover:hover { transform: translate(-1px, -2px); box-shadow: 6px 6px 0px #151515; }
+    .comic-shadow-hover:active { transform: translate(2px, 2px); box-shadow: 2px 2px 0px #151515; }
+    .comic-title-outline { text-shadow: 4px 4px 0px #151515, -1px -1px 0px #151515, 1px -1px 0px #151515, -1px 1px 0px #151515; }
+    .halftone-dark {
+      background-image: radial-gradient(rgba(255, 255, 255, 0.12) 1.5px, transparent 1.5px);
+      background-size: 14px 14px;
+    }
+    .halftone-light {
+      background-image: radial-gradient(rgba(16, 27, 53, 0.09) 1.5px, transparent 1.5px);
+      background-size: 14px 14px;
+    }
+    
+    .game-brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-family: "Bricolage Grotesque", Rubik, sans-serif;
+      font-weight: 800;
+      font-size: clamp(16px, 2.2vw, 22px);
+      letter-spacing: 0.4px;
+      color: #FFFFFF;
+      text-decoration: none;
+      line-height: 1;
+    }
+    .brand-logo {
+      width: 36px;
+      height: 36px;
+      flex: none;
+      display: block;
+      object-fit: contain;
+      border-radius: 0;
+      box-shadow: none;
+    }
+    .gt-run {
+      color: #FFD52A;
+      font-style: italic;
+    }
+  </style>
+  <style>
+  /* Selaras referensi: aktif HANYA saat layar briefing (#gameIntro) tampil; gameplay & hasil tidak tersentuh */
+  html:has(#gameIntro:not(.hidden)) { height: auto; overflow-y: auto; background: #FFF8E8; }
+  body.game-page:has(#gameIntro:not(.hidden)) { height: auto; min-height: 100vh; overflow-y: auto; background-color: #FFF8E8; background-image: none; color: #101B35; font-family: 'Rubik', sans-serif; }
+  body.game-page:has(#gameIntro:not(.hidden)) .game-shell { display: block; width: 100%; max-width: none; height: auto; min-height: 0; margin: 0; padding: 0; background: transparent; overflow: visible; }
+  /* Preflight Tailwind menghapus margin & tebal bawaan browser; modal kuis (game.css) bergantung padanya → kembalikan.
+    Spesifisitas rendah (tanpa kelas) agar aturan kelas game.css tetap menang. */
+  html body :where(#quizModal) p { margin: 1em 0; }
+  html body :where(#quizModal) h2 { font-weight: 700; }
+  </style>
+
+  <style>
+    /* Atur visibilitas indikator tangan/kamera berdasarkan mode aktif */
+    .camera-stage:not([data-cam-mode="active"]) #trackingStatus,
+    .camera-stage:not([data-cam-mode="active"]) #stageHint {
+      display: none !important;
+    }
+
+    /* Geser kontainer CAM ke atas agar sejajar dengan bar HUD saat mode kamera aktif */
+    .camera-stage[data-cam-mode="active"] #camPip {
+      top: 16px;
+      bottom: auto;
+      right: 18px;
+      z-index: 25;
+      transform: translateY(0);
+    }
+
+    @media (max-width: 900px) {
+      .camera-stage[data-cam-mode="active"] #camPip {
+        top: 72px;
+      }
+    }
+  </style>
 </head>
-<body class="game-page">
-  <header class="game-top">
-    <div class="gt-inner">
-      <a href="/" class="game-brand"><span class="gt-badge">C.</span> CYBER SMART <span class="gt-run">RUN</span></a>
-      <div class="top-right">
-        <span id="playerLabel" class="gt-player">PLAYER</span>
-        <button id="soundToggle" class="sound-toggle gt-sound" type="button" aria-pressed="true">🔊 SUARA</button>
-        <a href="/" class="gt-exit">KELUAR ✕</a>
+<body class="game-page bg-light-surface text-light-on-surface font-body antialiased selection:bg-comic-yellow selection:text-deep-navy">
+  <!-- 1. TOP HEADER BAR -->
+<!-- 1. TOP HEADER BAR -->
+  <header class="sticky top-0 z-50 bg-deep-navy text-light-on-primary border-b-4 border-deep-navy halftone-dark">
+    <div class="max-w-7xl mx-auto px-gutter-md md:px-page-margin py-gutter-md flex items-center justify-between gap-gutter-sm">
+      <a href="/" class="game-brand shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-comic-yellow rounded-md">
+        <img class="brand-logo" src="/favicon.svg" alt="Cyber Smart Run" width="36" height="36">
+        <span>CYBER SMART <em class="gt-run">RUN</em></span>
+      </a>
+
+      <div class="flex flex-wrap items-center justify-end gap-gutter-sm shrink-0">
+        <!-- Player Badge -->
+        <span class="inline-flex items-center gap-1.5 bg-light-primary text-light-on-primary border-2 border-comic-yellow rounded-full px-3.5 py-1.5 font-label text-label-sm font-bold uppercase whitespace-nowrap">
+          <span class="material-symbols-outlined text-label-lg text-comic-yellow" aria-hidden="true">person</span>
+          <span id="playerLabel">PLAYER</span>
+        </span>
+
+        <!-- Sound Toggle -->
+        <button id="soundToggle" type="button" aria-pressed="true" class="inline-flex items-center gap-1.5 bg-cyan-accent text-deep-navy border-2 border-deep-navy rounded-full px-3.5 py-1.5 font-label text-label-sm font-bold uppercase comic-shadow comic-shadow-hover transition-transform duration-state-change whitespace-nowrap">
+          <span class="material-symbols-outlined text-label-lg" aria-hidden="true">volume_up</span><span>SUARA</span>
+        </button>
+
+        <!-- Exit Button -->
+        <a href="/" class="inline-flex items-center gap-1 bg-light-tertiary text-light-on-tertiary border-2 border-deep-navy rounded-full px-3.5 py-1.5 font-label text-label-sm font-bold uppercase comic-shadow comic-shadow-hover transition-transform duration-state-change whitespace-nowrap">
+          <span>KELUAR</span>
+          <span class="material-symbols-outlined text-label-lg" aria-hidden="true">close</span>
+        </a>
       </div>
     </div>
   </header>
 
   <main class="game-shell">
-    <section id="gameIntro" class="cs-intro">
-      <div class="cs-card">
-        <div class="cs-strip"></div>
-        <div class="cs-body">
-          <header class="cs-hero">
-            <span class="cs-pill">✦ 3D HAND CONTROL ENDLESS RUNNER ★</span>
-            <h1>SIAP <span>BERLARI?</span></h1>
-            <p>Kendalikan pelari 3D dengan gerakan tanganmu di depan kamera. Arahkan telapak tangan ke kiri atau kanan untuk pindah jalur, angkat untuk melompat, dan turunkan untuk seluncur sambil mengumpulkan koin serta Mystery Box tantangan literasi digital.</p>
-            <div class="cs-picked">PELARI DIPILIH: <b id="selectedCharacterLabel">ARKA</b></div>
-          </header>
+    <section id="gameIntro" class="halftone-light">
+  <div class="px-gutter-md md:px-page-margin py-gutter-lg md:py-gutter-xl">
+    <div class="max-w-6xl mx-auto">
+      <article class="bg-light-surface-variant text-deep-navy border-4 border-arcade-black rounded-xl overflow-hidden comic-shadow-xl">
+        <!-- Yellow Top Strip -->
+        <div class="h-3 bg-comic-yellow border-b-4 border-arcade-black"></div>
 
-          <section class="cs-char-box" aria-label="Pilihan karakter pelari">
-            <div class="cs-char-art">
-              <img id="charPreviewImg" src="/assets/arka.svg" alt="Karakter Arka">
+        <div class="p-gutter-md md:p-gutter-xl flex flex-col gap-gutter-lg">
+
+          <!-- 3. HERO & CHARACTER PICKER BANNER -->
+          <section aria-label="Briefing dan pilih karakter" class="relative rounded-xl border-4 border-arcade-black comic-shadow-black overflow-hidden bg-deep-navy p-gutter-md md:p-gutter-xl">
+            <!-- Diagonal Split Background & Halftone Texture -->
+            <div class="absolute inset-0 pointer-events-none" aria-hidden="true">
+              <div class="absolute inset-0 halftone-dark"></div>
+
+              <svg viewBox="0 0 1000 420" preserveAspectRatio="none" class="hidden lg:block absolute inset-0 w-full h-full">
+                <polygon points="525,0 578,0 488,420 435,420" fill="#1677FF" stroke="#151515" stroke-width="5"></polygon>
+                <polygon points="548,0 572,0 482,420 458,420" fill="#24D8E8"></polygon>
+                <polygon points="578,0 1000,0 1000,420 488,420" fill="#FFD52A" stroke="#151515" stroke-width="5"></polygon>
+              </svg>
+              <div class="hidden lg:block absolute inset-0 halftone-light" style="clip-path: polygon(57.8% 0, 100% 0, 100% 100%, 48.8% 100%);"></div>
+
+              <svg viewBox="0 0 400 600" preserveAspectRatio="none" class="lg:hidden absolute inset-0 w-full h-full">
+                <polygon points="0,315 400,285 400,312 0,342" fill="#1677FF" stroke="#151515" stroke-width="4"></polygon>
+                <polygon points="0,324 400,294 400,304 0,334" fill="#24D8E8"></polygon>
+                <polygon points="0,338 400,308 400,600 0,600" fill="#FFD52A" stroke="#151515" stroke-width="4"></polygon>
+              </svg>
+              <div class="lg:hidden absolute inset-0 halftone-light" style="clip-path: polygon(0 56.3%, 100% 51.3%, 100% 100%, 0 100%);"></div>
             </div>
-            <div class="cs-char-info">
-              <span class="cs-char-tag">KARAKTER UTAMA</span>
-              <h2 id="charNameTitle">ARKA</h2>
-              <p id="charDescText">Pelari penuh semangat yang sigap berpindah jalur dan melompati jebakan informasi palsu di dunia maya.</p>
-              <div class="cs-switch" role="group" aria-label="Pilih karakter Arka atau Luna">
-                <button type="button" class="cs-char-btn active" data-char="male" aria-pressed="true">ARKA</button>
-                <button type="button" class="cs-char-btn" data-char="female" aria-pressed="false">LUNA</button>
+
+            <div class="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg items-center">
+
+              <!-- Left Column -->
+              <div class="lg:col-span-7 flex flex-col items-start gap-gutter-sm">
+                <div class="inline-flex items-center gap-2 bg-light-primary text-light-on-primary border-2 border-comic-yellow rounded-full px-4 py-1 comic-shadow-black">
+                  <span class="material-symbols-outlined text-label-lg text-comic-yellow" aria-hidden="true">auto_awesome</span>
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm font-bold uppercase tracking-wider text-comic-yellow">3D HAND CONTROL ENDLESS RUNNER</span>
+                </div>
+
+                <h1 class="font-display text-display-lg-mobile md:text-display-lg uppercase text-light-on-primary comic-title-outline tracking-tight leading-none">
+                  <span class="block text-light-on-primary">SIAP</span>
+                  <span class="block text-comic-yellow italic">BERLARI?</span>
+                </h1>
+
+                <p class="font-body text-body-md text-light-on-primary bg-deep-navy border-2 border-arcade-black rounded-lg px-4 py-3 comic-shadow-black text-pretty max-w-xl">
+                  Kendalikan pelari 3D di Cyber City langsung dengan gerakan tanganmu! Miringkan telapak untuk berpindah jalur, acungkan jari untuk melompat, kepalkan tangan untuk seluncur, dan jawab kuis Mystery Box untuk menjadi pengguna digital yang bijak.
+                </p>
+
+                <div class="inline-flex items-center gap-2 bg-deep-navy text-light-on-primary border-2 border-comic-yellow rounded-full px-4 py-2 comic-shadow-black">
+                  <span class="material-symbols-outlined text-title-lg text-comic-yellow" aria-hidden="true">directions_run</span>
+                  <span class="font-label text-label-sm font-bold uppercase text-light-primary-container">PELARI DIPILIH:</span>
+                  <span id="selectedCharacterLabel" class="font-headline text-label-lg font-bold uppercase text-comic-yellow">ARKA</span>
+                </div>
               </div>
+
+              <!-- Right Column: Character Showcase & Selector -->
+              <div class="lg:col-span-5 flex flex-col items-center justify-center gap-gutter-md">
+                <div class="relative flex items-center justify-center gap-3 w-full">
+                  <button id="prevCharBtn" type="button" aria-label="Karakter sebelumnya" class="w-10 h-10 rounded-full bg-light-surface text-deep-navy border-2 border-arcade-black comic-shadow-black comic-shadow-hover flex items-center justify-center shrink-0 transition-transform duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-electric-blue">
+                    <span class="material-symbols-outlined text-title-lg" aria-hidden="true">chevron_left</span>
+                  </button>
+
+                  <img id="charPreviewImg" src="/assets/arka.svg" alt="Ilustrasi penuh karakter Arka" class="h-64 md:h-72 w-auto object-contain drop-shadow-[4px_4px_0px_#151515] lg:-ml-4">
+
+                  <button id="nextCharBtn" type="button" aria-label="Karakter berikutnya" class="w-10 h-10 rounded-full bg-light-surface text-deep-navy border-2 border-arcade-black comic-shadow-black comic-shadow-hover flex items-center justify-center shrink-0 transition-transform duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-electric-blue">
+                    <span class="material-symbols-outlined text-title-lg" aria-hidden="true">chevron_right</span>
+                  </button>
+                </div>
+
+                <!-- Segmented Pill Toggle Switch -->
+                <div role="group" aria-label="Pilih karakter Arka atau Luna" class="bg-light-surface border-4 border-arcade-black rounded-full p-1 grid grid-cols-2 gap-1.5 w-full max-w-xs comic-shadow-black">
+                  <button type="button" data-char="male" aria-pressed="true" class="font-headline text-label-lg font-bold uppercase py-2 px-4 rounded-full border-2 border-arcade-black bg-comic-yellow text-on-comic-yellow comic-shadow transition-transform duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-electric-blue">
+                    ARKA
+                  </button>
+                  <button type="button" data-char="female" aria-pressed="false" class="font-headline text-label-lg font-bold uppercase py-2 px-4 rounded-full border-2 border-transparent bg-light-surface text-deep-navy transition-transform duration-state-change hover:bg-light-surface-variant focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-electric-blue">
+                    LUNA
+                  </button>
+                </div>
+              </div>
+
             </div>
           </section>
 
-          <section class="cs-guides" aria-label="Panduan gerakan tangan">
-            <article class="cs-guide-card">
-              <img src="/assets/kiri.svg" alt="">
-              <span class="cs-gbadge g-cyan">JALUR KIRI</span>
-              <h2>Gerak Kiri</h2>
-              <p>Geser tangan ke sisi kiri kamera untuk masuk jalur kiri.</p>
-            </article>
-            <article class="cs-guide-card">
-              <img src="/assets/tengah.svg" alt="">
-              <span class="cs-gbadge g-blue">JALUR TENGAH</span>
-              <h2>Posisi Tengah</h2>
-              <p>Kembalikan tangan ke tengah kamera untuk menjaga jalur tengah.</p>
-            </article>
-            <article class="cs-guide-card">
-              <img src="/assets/kanan.svg" alt="">
-              <span class="cs-gbadge g-cyan">JALUR KANAN</span>
-              <h2>Gerak Kanan</h2>
-              <p>Geser tangan ke sisi kanan kamera untuk masuk jalur kanan.</p>
-            </article>
-            <article class="cs-guide-card">
-              <img src="/assets/lompat.svg" alt="">
-              <span class="cs-gbadge g-yellow">LOMPAT</span>
-              <h2>Angkat Tangan</h2>
-              <p>Angkat tangan ke area atas kamera untuk melompati rintangan.</p>
-            </article>
-            <article class="cs-guide-card">
-              <img src="/assets/seluncur.svg" alt="">
-              <span class="cs-gbadge g-pink">SELUNCUR</span>
-              <h2>Turunkan Tangan</h2>
-              <p>Turunkan tangan ke area bawah kamera untuk seluncur melewati palang.</p>
-            </article>
+          <!-- 4. PANDUAN KONTROL TANGAN (5 GERAKAN UTAMA) -->
+          <section aria-label="Panduan kontrol tangan 5 gerakan utama" class="flex flex-col gap-gutter-md">
+            <div class="flex flex-wrap items-center justify-between gap-2 border-b-4 border-arcade-black pb-gutter-sm">
+              <h2 class="font-headline text-headline-md font-bold uppercase text-deep-navy">PANDUAN KONTROL TANGAN</h2>
+              <span class="inline-flex items-center bg-light-primary text-light-on-primary border-2 border-arcade-black rounded-full px-3.5 py-1 font-label text-label-sm font-bold uppercase">5 GERAKAN UTAMA</span>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-gutter-sm items-stretch">
+              <article class="bg-light-surface text-deep-navy border-4 border-arcade-black rounded-lg p-gutter-sm comic-shadow-black flex flex-col justify-between gap-2">
+                <div class="w-full aspect-square rounded-md overflow-hidden border-2 border-arcade-black bg-light-surface-variant flex items-center justify-center p-1">
+                  <img src="/assets/kiri.svg" alt="Gerakan tangan miring ke kiri" class="w-full h-full object-contain object-center">
+                </div>
+                <div class="flex flex-col items-start gap-1">
+                  <span class="bg-cyan-accent text-deep-navy border border-arcade-black rounded-full px-2.5 py-0.5 font-label text-label-sm font-bold uppercase">JALUR KIRI</span>
+                  <h3 class="font-headline text-label-lg font-bold text-deep-navy">Tangan ke Kiri</h3>
+                  <p class="font-body text-label-sm text-light-on-surface-variant text-pretty">Miringkan telapak ke kiri untuk pindah jalur kiri.</p>
+                </div>
+              </article>
+
+              <article class="bg-light-surface text-deep-navy border-4 border-arcade-black rounded-lg p-gutter-sm comic-shadow-black flex flex-col justify-between gap-2">
+                <div class="w-full aspect-square rounded-md overflow-hidden border-2 border-arcade-black bg-light-surface-variant flex items-center justify-center p-1">
+                  <img src="/assets/tengah.svg" alt="Gerakan telapak tangan tegak di tengah" class="w-full h-full object-contain object-center">
+                </div>
+                <div class="flex flex-col items-start gap-1">
+                  <span class="bg-light-primary-container text-light-on-primary-container border border-arcade-black rounded-full px-2.5 py-0.5 font-label text-label-sm font-bold uppercase">JALUR TENGAH</span>
+                  <h3 class="font-headline text-label-lg font-bold text-deep-navy">Tangan di Tengah</h3>
+                  <p class="font-body text-label-sm text-light-on-surface-variant text-pretty">Tegakkan telapak untuk bertahan di jalur tengah.</p>
+                </div>
+              </article>
+
+              <article class="bg-light-surface text-deep-navy border-4 border-arcade-black rounded-lg p-gutter-sm comic-shadow-black flex flex-col justify-between gap-2">
+                <div class="w-full aspect-square rounded-md overflow-hidden border-2 border-arcade-black bg-light-surface-variant flex items-center justify-center p-1">
+                  <img src="/assets/kanan.svg" alt="Gerakan tangan miring ke kanan" class="w-full h-full object-contain object-center">
+                </div>
+                <div class="flex flex-col items-start gap-1">
+                  <span class="bg-cyan-accent text-deep-navy border border-arcade-black rounded-full px-2.5 py-0.5 font-label text-label-sm font-bold uppercase">JALUR KANAN</span>
+                  <h3 class="font-headline text-label-lg font-bold text-deep-navy">Tangan ke Kanan</h3>
+                  <p class="font-body text-label-sm text-light-on-surface-variant text-pretty">Miringkan telapak ke kanan untuk pindah jalur kanan.</p>
+                </div>
+              </article>
+
+              <article class="bg-light-surface text-deep-navy border-4 border-arcade-black rounded-lg p-gutter-sm comic-shadow-black flex flex-col justify-between gap-2">
+                <div class="w-full aspect-square rounded-md overflow-hidden border-2 border-arcade-black bg-light-surface-variant flex items-center justify-center p-1">
+                  <img src="/assets/lompat.svg" alt="Gerakan acungkan telunjuk untuk lompat" class="w-full h-full object-contain object-center">
+                </div>
+                <div class="flex flex-col items-start gap-1">
+                  <span class="bg-comic-yellow text-deep-navy border border-arcade-black rounded-full px-2.5 py-0.5 font-label text-label-sm font-bold uppercase">LOMPAT</span>
+                  <h3 class="font-headline text-label-lg font-bold text-deep-navy">Angkat Telunjuk</h3>
+                  <p class="font-body text-label-sm text-light-on-surface-variant text-pretty">Acungkan jari telunjuk ke atas untuk melompat.</p>
+                </div>
+              </article>
+
+              <article class="bg-light-surface text-deep-navy border-4 border-arcade-black rounded-lg p-gutter-sm comic-shadow-black flex flex-col justify-between gap-2 sm:col-span-2 lg:col-span-1">
+                <div class="w-full aspect-square rounded-md overflow-hidden border-2 border-arcade-black bg-light-surface-variant flex items-center justify-center p-1">
+                  <img src="/assets/seluncur.svg" alt="Gerakan kepalan tangan untuk berguling atau seluncur" class="w-full h-full object-contain object-center">
+                </div>
+                <div class="flex flex-col items-start gap-1">
+                  <span class="bg-light-secondary-container text-light-on-secondary-container border border-arcade-black rounded-full px-2.5 py-0.5 font-label text-label-sm font-bold uppercase">BERGULING / SELUNCUR</span>
+                  <h3 class="font-headline text-label-lg font-bold text-deep-navy">Kepalkan Tangan</h3>
+                  <p class="font-body text-label-sm text-light-on-surface-variant text-pretty">Kepalkan tangan untuk berguling atau seluncur.</p>
+                </div>
+              </article>
+            </div>
           </section>
 
-          <aside class="cs-camera-card">
-            <div class="cs-cam-top">
-              <span class="cs-cam-ico" aria-hidden="true">📷</span>
-              <h2>PERSIAPAN KAMERA</h2>
-              <span class="cs-local-badge">PROSES LOKAL DI BROWSER</span>
+          <!-- 5. PANDUAN KONTROL KUIS (4 GERAKAN TAMBAHAN) -->
+          <section aria-label="Panduan kontrol kuis Mystery Box" class="border-t-4 border-arcade-black pt-gutter-lg flex flex-col gap-gutter-md">
+            <div class="flex flex-col gap-1">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <h2 class="font-headline text-headline-md font-bold uppercase text-deep-navy">PANDUAN KONTROL KUIS</h2>
+                <span class="inline-flex items-center bg-comic-yellow text-on-comic-yellow border-2 border-arcade-black rounded-full px-3.5 py-1 font-label text-label-sm font-bold uppercase">4 GERAKAN TAMBAHAN</span>
+              </div>
+              <p class="font-body text-body-md text-light-on-surface-variant text-pretty">
+                Gerakan ini digunakan saat menjawab pertanyaan kuis Mystery Box dan melanjutkan permainan.
+              </p>
             </div>
-            <p>Gunakan Chrome atau Edge dengan pencahayaan yang cukup dan posisikan satu tangan (kanan atau kiri) agar jelas terlihat. Kursor akan mengikuti ujung telunjuk, sementara seluruh frame kamera diproses langsung di perangkatmu.</p>
-          </aside>
 
-          <div class="cs-start-area">
-            <div class="cs-start-btns">
-              <button id="startCamera" type="button" class="cs-btn cs-btn-primary">AKTIFKAN KAMERA &amp; MULAI ▶</button>
-              <button id="startManual" type="button" class="cs-btn cs-btn-secondary">MAIN TANPA KAMERA</button>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-gutter-sm items-stretch">
+              <article class="bg-light-surface text-deep-navy border-4 border-arcade-black rounded-lg p-gutter-sm comic-shadow-black flex flex-col justify-between gap-2">
+                <div class="w-full aspect-square rounded-md overflow-hidden border-2 border-arcade-black bg-light-surface-variant flex items-center justify-center p-1">
+                  <img src="/assets/A.svg" alt="Gerakan 1 jari untuk jawaban A" loading="lazy" decoding="async" class="w-full h-full object-contain object-center">
+                </div>
+                <div class="flex flex-col items-start gap-1">
+                  <span class="bg-light-primary text-light-on-primary border border-arcade-black rounded-full px-2.5 py-0.5 font-label text-label-sm font-bold uppercase">JAWABAN A</span>
+                  <h3 class="font-headline text-label-lg font-bold text-deep-navy">1 Jari</h3>
+                  <p class="font-body text-label-sm text-light-on-surface-variant text-pretty">Acungkan 1 jari (telunjuk) untuk memilih jawaban A pada soal kuis.</p>
+                </div>
+              </article>
+
+              <article class="bg-light-surface text-deep-navy border-4 border-arcade-black rounded-lg p-gutter-sm comic-shadow-black flex flex-col justify-between gap-2">
+                <div class="w-full aspect-square rounded-md overflow-hidden border-2 border-arcade-black bg-light-surface-variant flex items-center justify-center p-1">
+                  <img src="/assets/B.svg" alt="Gerakan 2 jari untuk jawaban B" loading="lazy" decoding="async" class="w-full h-full object-contain object-center">
+                </div>
+                <div class="flex flex-col items-start gap-1">
+                  <span class="bg-cyan-accent text-deep-navy border border-arcade-black rounded-full px-2.5 py-0.5 font-label text-label-sm font-bold uppercase">JAWABAN B</span>
+                  <h3 class="font-headline text-label-lg font-bold text-deep-navy">2 Jari</h3>
+                  <p class="font-body text-label-sm text-light-on-surface-variant text-pretty">Acungkan 2 jari (telunjuk &amp; jari tengah) untuk memilih jawaban B pada soal kuis.</p>
+                </div>
+              </article>
+
+              <article class="bg-light-surface text-deep-navy border-4 border-arcade-black rounded-lg p-gutter-sm comic-shadow-black flex flex-col justify-between gap-2">
+                <div class="w-full aspect-square rounded-md overflow-hidden border-2 border-arcade-black bg-light-surface-variant flex items-center justify-center p-1">
+                  <img src="/assets/C.svg" alt="Gerakan 3 jari untuk jawaban C" loading="lazy" decoding="async" class="w-full h-full object-contain object-center">
+                </div>
+                <div class="flex flex-col items-start gap-1">
+                  <span class="bg-comic-yellow text-deep-navy border border-arcade-black rounded-full px-2.5 py-0.5 font-label text-label-sm font-bold uppercase">JAWABAN C</span>
+                  <h3 class="font-headline text-label-lg font-bold text-deep-navy">3 Jari</h3>
+                  <p class="font-body text-label-sm text-light-on-surface-variant text-pretty">Acungkan 3 jari untuk memilih jawaban C pada soal kuis.</p>
+                </div>
+              </article>
+
+              <article class="bg-light-surface text-deep-navy border-4 border-arcade-black rounded-lg p-gutter-sm comic-shadow-black flex flex-col justify-between gap-2">
+                <div class="w-full aspect-square rounded-md overflow-hidden border-2 border-arcade-black bg-light-surface-variant flex items-center justify-center p-1">
+                  <img src="/assets/lanjutkan permainan.svg" alt="Gerakan jempol ke atas untuk melanjutkan permainan" loading="lazy" decoding="async" class="w-full h-full object-contain object-center">
+                </div>
+                <div class="flex flex-col items-start gap-1">
+                  <span class="bg-light-secondary-container text-light-on-secondary-container border border-arcade-black rounded-full px-2.5 py-0.5 font-label text-label-sm font-bold uppercase">LANJUTKAN / OK</span>
+                  <h3 class="font-headline text-label-lg font-bold text-deep-navy">Jempol</h3>
+                  <p class="font-body text-label-sm text-light-on-surface-variant text-pretty">Tunjukkan jempol ke atas untuk melanjutkan permainan setelah jawaban tersimpan.</p>
+                </div>
+              </article>
             </div>
-            <div id="briefingStatus" class="cs-status hidden" role="status"></div>
-            <p class="cs-foot">Hand tracking memerlukan koneksi internet saat memuat library dan model pada kunjungan pertama. Jika kamera terkendala, gunakan tombol panah keyboard.</p>
-          </div>
+          </section>
+
+          <!-- 6. PERSIAPAN KAMERA & TOMBOL MULAI -->
+          <section aria-label="Persiapan kamera dan mulai" class="border-t-4 border-arcade-black pt-gutter-lg flex flex-col gap-gutter-md">
+            <aside class="bg-light-secondary-container text-deep-navy border-4 border-arcade-black rounded-xl p-gutter-md comic-shadow-black flex flex-col gap-gutter-sm">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div class="flex items-center gap-gutter-sm">
+                  <div class="w-10 h-10 shrink-0 bg-deep-navy text-comic-yellow border-2 border-arcade-black rounded-md flex items-center justify-center">
+                    <span class="material-symbols-outlined text-title-lg" aria-hidden="true">photo_camera</span>
+                  </div>
+                  <h2 class="font-headline text-title-lg font-bold uppercase text-deep-navy">PERSIAPAN KAMERA</h2>
+                </div>
+                <span class="inline-flex items-center gap-1 bg-deep-navy text-comic-yellow border-2 border-arcade-black rounded-full px-3 py-1 font-label text-label-sm font-bold uppercase">
+                  <span class="material-symbols-outlined text-label-sm" aria-hidden="true">verified_user</span>
+                  <span>PROSES LOKAL DI BROWSER</span>
+                </span>
+              </div>
+
+              <p class="font-body text-body-md text-deep-navy text-pretty">
+                Gunakan Chrome atau Edge, izinkan akses kamera, pastikan pencahayaan cukup, dan posisikan satu tangan (kanan atau kiri) agar terlihat jelas. Video diproses langsung di browser tanpa dikirim ke server, dan tombol panah keyboard tersedia sebagai cadangan jika kamera bermasalah.
+              </p>
+            </aside>
+
+            <div class="flex flex-col items-center gap-gutter-sm">
+              <div class="flex flex-wrap items-center justify-center gap-gutter-md w-full">
+                <button id="startCamera" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" class="inline-flex items-center justify-center gap-2 bg-comic-yellow text-on-comic-yellow font-label border-2 border-arcade-black rounded-md px-6 py-3.5 comic-shadow-black comic-shadow-hover transition-transform duration-state-change ease-state-change uppercase tracking-wide whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-electric-blue disabled:opacity-60 disabled:pointer-events-none">
+                  <span data-design-text-token="label-lg" class="text-label-lg font-bold">AKTIFKAN KAMERA &amp; MULAI ▶</span>
+                </button>
+
+                <button id="startManual" type="button" class="inline-flex items-center justify-center gap-2 bg-light-surface-variant text-deep-navy font-label text-label-lg font-bold border-2 border-arcade-black rounded-md px-6 py-3.5 comic-shadow-black comic-shadow-hover transition-transform duration-state-change ease-state-change uppercase tracking-wide whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-electric-blue disabled:opacity-60 disabled:pointer-events-none">
+                  <span>MAIN TANPA KAMERA</span>
+                </button>
+              </div>
+
+              <div id="briefingStatus" class="hidden bg-cyan-accent text-deep-navy border-2 border-arcade-black rounded-md px-4 py-2 font-label text-label-sm font-bold text-center" role="status">
+                Memuat mode permainan...
+              </div>
+
+              <p class="font-body text-label-sm text-light-on-surface-variant text-center max-w-2xl text-pretty">
+                Hand tracking membutuhkan internet saat memuat model pertama kali. Kamu juga dapat menekan tombol angka 1–3 atau panah keyboard saat mode tanpa kamera.
+              </p>
+            </div>
+          </section>
+
         </div>
-      </div>
-    </section>
+      </article>
+    </div>
+  </div>
+</section>
 
-    <script>
-      (function () {
-        var cam = document.getElementById('startCamera');
-        var man = document.getElementById('startManual');
-        var st = document.getElementById('briefingStatus');
-        var labelEl = document.getElementById('selectedCharacterLabel');
-        var imgEl = document.getElementById('charPreviewImg');
-        var nameEl = document.getElementById('charNameTitle');
-        var descEl = document.getElementById('charDescText');
-        var btns = Array.prototype.slice.call(document.querySelectorAll('.cs-char-btn'));
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var cam = $('startCamera'), man = $('startManual'), st = $('briefingStatus');
+  var labelEl = $('selectedCharacterLabel'), imgEl = $('charPreviewImg');
+  var btns = Array.prototype.slice.call(document.querySelectorAll('[data-char]'));
+  var current = 'male';
+  var stageEl = $('cameraStage'), trackingEl = $('trackingStatus'), videoEl = $('cameraVideo');
 
-        var META = {
-          male: {
-            name: 'ARKA',
-            img: '/assets/arka.svg',
-            desc: 'Pelari penuh semangat yang sigap berpindah jalur dan melompati jebakan informasi palsu di dunia maya.'
-          },
-          female: {
-            name: 'LUNA',
-            img: '/assets/luna.svg',
-            desc: 'Pelari cekatan yang cermat mengenali jejak digital, menjaga etika bermedia sosial, dan menaklukkan tantangan.'
-          }
-        };
+  var ON = 'font-headline text-label-lg font-bold uppercase py-2 px-4 rounded-full border-2 border-arcade-black bg-comic-yellow text-on-comic-yellow comic-shadow transition-transform duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-electric-blue';
+  var OFF = 'font-headline text-label-lg font-bold uppercase py-2 px-4 rounded-full border-2 border-transparent bg-light-surface text-deep-navy transition-transform duration-state-change hover:bg-light-surface-variant focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-electric-blue';
 
-        function norm(v) {
-          var s = String(v || '').toLowerCase();
-          if (s === 'female' || s === 'luna') return 'female';
-          if (s === 'male' || s === 'arka') return 'male';
-          return null;
+  var META = {
+    male: { name: 'ARKA', img: '/assets/arka.svg', alt: 'Ilustrasi penuh karakter Arka' },
+    female: { name: 'LUNA', img: '/assets/luna.svg', alt: 'Ilustrasi penuh karakter Luna' }
+  };
+
+  function norm(v) {
+    var s = String(v || '').toLowerCase();
+    if (s === 'female' || s === 'luna') return 'female';
+    if (s === 'male' || s === 'arka') return 'male';
+    return null;
+  }
+
+  function readInitial() {
+    try {
+      var a = norm(sessionStorage.getItem('cyberSmartCharacter'));
+      if (a) return a;
+      var rawPlayer = sessionStorage.getItem('cyberSmartPlayer');
+      if (rawPlayer) {
+        var p = JSON.parse(rawPlayer);
+        var b = p && norm(p.character || p.characterName);
+        if (b) return b;
+      }
+      var c = norm(localStorage.getItem('cyber-smart-character'));
+      if (c) return c;
+    } catch (e) {}
+    return 'male';
+  }
+
+  function applyChar(g, emitEvent) {
+    var key = norm(g) || 'male', info = META[key];
+    current = key;
+    try { sessionStorage.setItem('cyberSmartCharacter', key); } catch (e) {}
+    try { localStorage.setItem('cyber-smart-character', key); } catch (e) {}
+    try {
+      var rawPlayer = sessionStorage.getItem('cyberSmartPlayer');
+      if (rawPlayer) {
+        var p = JSON.parse(rawPlayer);
+        if (p && typeof p === 'object') {
+          p.character = key;
+          p.characterName = info.name === 'LUNA' ? 'Luna' : 'Arka';
+          sessionStorage.setItem('cyberSmartPlayer', JSON.stringify(p));
         }
+      }
+    } catch (e) {}
 
-        function readInitial() {
-          try {
-            var a = norm(sessionStorage.getItem('cyberSmartCharacter'));
-            if (a) return a;
-            var rawPlayer = sessionStorage.getItem('cyberSmartPlayer');
-            if (rawPlayer) {
-              var p = JSON.parse(rawPlayer);
-              var b = p && norm(p.character || p.characterName);
-              if (b) return b;
-            }
-            var c = norm(localStorage.getItem('cyber-smart-character'));
-            if (c) return c;
-          } catch (e) {}
-          return 'male';
-        }
+    if (labelEl) labelEl.textContent = info.name;
+    if (imgEl) { imgEl.src = info.img; imgEl.alt = info.alt; }
+    btns.forEach(function (btn) {
+      var isSel = btn.getAttribute('data-char') === key;
+      btn.className = isSel ? ON : OFF;
+      btn.setAttribute('aria-pressed', String(isSel));
+    });
+    if (emitEvent) window.dispatchEvent(new CustomEvent('cyber-character', { detail: key }));
+  }
 
-        function applyChar(g, emitEvent) {
-          var key = norm(g) || 'male';
-          var info = META[key];
-          try { sessionStorage.setItem('cyberSmartCharacter', key); } catch (e) {}
-          try { localStorage.setItem('cyber-smart-character', key); } catch (e) {}
-          try {
-            var rawPlayer = sessionStorage.getItem('cyberSmartPlayer');
-            if (rawPlayer) {
-              var p = JSON.parse(rawPlayer);
-              if (p && typeof p === 'object') {
-                p.character = key;
-                p.characterName = key === 'female' ? 'Luna' : 'Arka';
-                sessionStorage.setItem('cyberSmartPlayer', JSON.stringify(p));
-              }
-            }
-          } catch (e) {}
+  btns.forEach(function (btn) {
+    btn.addEventListener('click', function () { applyChar(btn.getAttribute('data-char'), true); });
+  });
+  ['prevCharBtn', 'nextCharBtn'].forEach(function (id) {
+    var el = $(id);
+    if (el) el.addEventListener('click', function () { applyChar(current === 'male' ? 'female' : 'male', true); });
+  });
 
-          if (labelEl) labelEl.textContent = info.name;
-          if (nameEl) nameEl.textContent = info.name;
-          if (descEl) descEl.textContent = info.desc;
-          if (imgEl) {
-            imgEl.src = info.img;
-            imgEl.alt = 'Karakter ' + info.name;
-          }
-          btns.forEach(function (btn) {
-            var isSel = btn.getAttribute('data-char') === key;
-            btn.classList.toggle('active', isSel);
-            btn.setAttribute('aria-pressed', String(isSel));
-          });
+  // Sinkron mode kamera/manual → atribut data-cam-mode (dipakai CSS untuk indikator & posisi CAM)
+  function syncCameraMode() {
+    if (!stageEl) return;
+    var hasStream = !!(videoEl && videoEl.srcObject && videoEl.srcObject.active);
+    var txt = trackingEl ? String(trackingEl.textContent || '').toUpperCase() : '';
+    var isManualText = txt.indexOf('MANUAL') !== -1 || txt.indexOf('BELUM AKTIF') !== -1;
+    stageEl.setAttribute('data-cam-mode', hasStream || (!isManualText && txt.trim().length > 0) ? 'active' : 'manual');
+  }
 
-          if (emitEvent) {
-            window.dispatchEvent(new CustomEvent('cyber-character', { detail: key }));
-          }
-        }
+  applyChar(readInitial(), false);
+  syncCameraMode();
 
-        btns.forEach(function (btn) {
-          btn.addEventListener('click', function () {
-            applyChar(btn.getAttribute('data-char'), true);
-          });
-        });
+  // Tombol suara header: game.js menimpa textContent → render ulang ikon + label gaya referensi
+  var snd = $('soundToggle');
+  if (snd) {
+    var obs = new MutationObserver(function () {
+      var on = snd.getAttribute('aria-pressed') !== 'false';
+      var html = '<span class="material-symbols-outlined text-label-lg" aria-hidden="true">' + (on ? 'volume_up' : 'volume_off') + '</span><span>' + (on ? 'SUARA' : 'BISU') + '</span>';
+      obs.disconnect();
+      snd.innerHTML = html;
+      obs.observe(snd, { childList: true });
+    });
+    obs.observe(snd, { childList: true });
+  }
 
-        applyChar(readInitial(), false);
+  if (cam && man && st) {
+    function show(t) { st.textContent = t; st.classList.remove('hidden'); }
+    cam.addEventListener('click', function () {
+      if (stageEl) stageEl.setAttribute('data-cam-mode', 'active');
+      show('Mengaktifkan kamera & memuat model hand tracking...');
+    });
+    man.addEventListener('click', function () {
+      if (stageEl) stageEl.setAttribute('data-cam-mode', 'manual');
+      show('Memulai permainan dengan kontrol tombol panah keyboard!');
+    });
+    new MutationObserver(function () { if (!cam.disabled) st.classList.add('hidden'); })
+      .observe(cam, { attributes: true, attributeFilter: ['disabled'] });
+  }
 
-        if (cam && man && st) {
-          function show(t) {
-            st.textContent = t;
-            st.classList.remove('hidden');
-          }
-          cam.addEventListener('click', function () {
-            show('Mengaktifkan kamera & memuat model hand tracking...');
-          });
-          man.addEventListener('click', function () {
-            show('Memulai permainan dengan kontrol tombol panah keyboard!');
-          });
-          new MutationObserver(function () {
-            if (!cam.disabled) st.classList.add('hidden');
-          }).observe(cam, { attributes: true, attributeFilter: ['disabled'] });
-        }
-      })();
-    </script>
+  if (trackingEl) new MutationObserver(syncCameraMode).observe(trackingEl, { childList: true, characterData: true, subtree: true });
+  if (videoEl) ['loadedmetadata', 'playing', 'emptied'].forEach(function (ev) { videoEl.addEventListener(ev, syncCameraMode); });
+})();
+</script>
 
-    <section id="playArea" class="play-area hidden">
-      <div class="camera-stage" id="cameraStage">
+<section id="playArea" class="play-area hidden">
+      <div class="camera-stage" id="cameraStage" data-cam-mode="manual">
         <canvas id="gameCanvas" aria-label="Lingkungan permainan endless runner tiga dimensi"></canvas>
         <div class="stage-vignette"></div>
         <div class="lane-guide hidden" id="laneGuide" aria-hidden="true"><i></i><i></i><i></i></div>
@@ -233,25 +636,17 @@
 
         <div class="quiz-modal hidden" id="quizModal">
           <div class="quiz-box">
+            <div class="quiz-top-progress" aria-hidden="true">
+              <b id="gestureBar"></b>
+            </div>
             <p class="eyebrow">🎁 MYSTERY BOX DITEMUKAN!</p>
             <h2 id="quizCategory">TANTANGAN DIGITAL</h2>
             <p id="quizPrompt"></p>
             <div id="quizOptions" class="quiz-options"></div>
             <div id="quizFeedback" class="quiz-feedback hidden">
-              <b id="feedbackTitle"></b>
-              <p id="feedbackExplanation"></p>
               <button id="continueGame" class="yellow-btn" type="button">LANJUTKAN PERMAINAN ▶</button>
             </div>
             <small id="quizInstruction">Pilih satu jawaban. Hasil benar/salah dan pembahasan akan muncul setelah Game Over.</small>
-            <div id="gestureBadge" class="gesture-badge hidden" data-phase="options" aria-live="polite">
-              <div class="gb-guide">
-                <figure data-g="A"><img src="/assets/A.svg" alt="" loading="lazy" decoding="async"><figcaption>1 JARI = A</figcaption></figure>
-                <figure data-g="B"><img src="/assets/B.svg" alt="" loading="lazy" decoding="async"><figcaption>2 JARI = B</figcaption></figure>
-                <figure data-g="C"><img src="/assets/C.svg" alt="" loading="lazy" decoding="async"><figcaption>3 JARI = C</figcaption></figure>
-                <figure data-g="CONTINUE"><img src="/assets/lanjutkan_permainan.svg" alt="" loading="lazy" decoding="async"><figcaption>👍 = LANJUT</figcaption></figure>
-              </div>
-              <div class="gb-live"><span id="gestureLabel">—</span><i class="gb-bar"><b id="gestureBar"></b></i></div>
-            </div>
           </div>
         </div>
 

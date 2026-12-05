@@ -3,13 +3,15 @@ import { createTrack } from './arena/track.js';
 import { createBuildings } from './arena/buildings.js';
 import { createCoins } from './entities/coin.js';
 import { createQuestionBoxes } from './entities/questionBox.js';
-import { createObstacles } from './entities/obstacles.js';
+import { createObstacles, createWaveDirector } from './entities/obstacles.js';
 import { createHud } from './ui/hud.js';
+import { createSpeedLines } from './ui/speedlines.js';
 import { createPlayer, loadSavedCharacter, saveCharacter } from './entities/player.js';
 import { createGestureRecognizer, extractLandmarks, POSE_LABEL } from './input/gesture.js';
 
 let player, selectedCharacter = loadSavedCharacter();
-let coinSys, boxSys, obstSys, hud;
+let coinSys, boxSys, obstSys, waves, hud;
+let speedLines;
 let gestures = null;
 
 window.addEventListener('cyber-character', (e) => {
@@ -61,6 +63,7 @@ let endReason = 'WAKTU HABIS';
 let action = 'run';
 let quizOpen = false;
 let currentQuestion = null;
+let draftAnswer = null;
 let manualMode = false;
 let reviewFilter = 'all';
 
@@ -92,6 +95,10 @@ let roadMat, laneMat, goldMat, pinkMat, cyanMat, darkMat;
 let roadGroup, sceneryGroup, objectGroup;
 let track, city;
 const WORLD_SPEED = 10.8;
+let worldSpeed = WORLD_SPEED;
+const TOTAL_TIME = 300;       // sama dengan remaining di resetGame()
+const RAMP_SECONDS = 210;     // detik sampai kesulitan maksimum
+const getDifficulty = () => Math.min(1, Math.max(0, (TOTAL_TIME - remaining) / RAMP_SECONDS));
 let coinGeometry, boxGeometry;
 
 let questionTex = null;
@@ -343,6 +350,7 @@ function init3D() {
     },
     onAvoid: () => flashHint('BERHASIL MENGHINDAR!'),
   });
+  waves = createWaveDirector(obstSys);
   scene.add(coinSys.group, boxSys.group, obstSys.group);
 
   hud = createHud();
@@ -481,9 +489,11 @@ function resetGame() {
     coinSys.reset();
     boxSys.reset();
     obstSys.reset();
+    waves.reset();
   }
   answers = [];
   spawnClock = 0;
+  worldSpeed = WORLD_SPEED;
   action = 'run';
   if (objectGroup) {
     [...objectGroup.children].forEach((c) => {
@@ -525,9 +535,12 @@ function loop(now) {
   lastTime = now;
   remaining = Math.max(0, remaining - dt);
 
+  const diff = getDifficulty();
+  worldSpeed = WORLD_SPEED * (1 + 0.32 * diff);
+  waves.tick(dt);
   spawnClock += dt;
-  if (spawnClock > 1.05) {
-    spawnObject();
+  if (spawnClock > 1.05 - 0.37 * diff) {
+    spawnObject(diff);
     spawnClock = 0;
   }
 
@@ -549,35 +562,42 @@ function loop(now) {
   animationId = requestAnimationFrame(loop);
 }
 
-function spawnObject() {
-  const laneNo = Math.floor(Math.random() * 3);
+function pickFreeLane() {
+  const free = [0, 1, 2].filter((l) => obstSys.isLaneClear(l, -52, -24));
+  const pool = free.length ? free : [0, 1, 2];
+  return pool[Math.floor(Math.random() * pool.length)];
+}
+
+function spawnObject(diff = 0) {
   const roll = Math.random();
+  const coinCut = 0.53 - 0.16 * diff;
   if (roll < 0.17 && boxes + boxSys.pendingCount() < 10 && questionDeck.length) {
-    boxSys.spawn(laneNo, questionDeck.shift());
-  } else if (roll < 0.53) {
-    coinSys.spawnLine(laneNo, 3, 1.6);
+    boxSys.spawn(pickFreeLane(), questionDeck.shift());
+  } else if (roll < coinCut) {
+    coinSys.spawnLine(pickFreeLane(), 3, 1.6);
   } else {
-    obstSys.spawnRandom(laneNo);
+    waves.spawnWave(diff, worldSpeed);
   }
 }
 
 function updateObjects(dt) {
   const p = player.getState();
-  coinSys.update(dt, WORLD_SPEED, p);
-  boxSys.update(dt, WORLD_SPEED, p);
-  obstSys.update(dt, WORLD_SPEED, p);
+  coinSys.update(dt, worldSpeed, p);
+  boxSys.update(dt, worldSpeed, p);
+  obstSys.update(dt, worldSpeed, p);
 }
 
 function animate3D(now, dt = 0.016) {
   if (!renderer) return;
-  player.update(dt, running && !paused ? WORLD_SPEED : 0, laneX);
+  player.update(dt, running && !paused ? worldSpeed : 0, laneX);
   const st = player.getState();
   lane = st.lane;
   action = st.isJumping ? 'jump' : st.isRolling ? 'slide' : 'run';
   updateCamera(dt, st);
   if (running && !paused) {
-    track.update(dt, WORLD_SPEED);
-    city.update(dt, WORLD_SPEED);
+    track.update(dt, worldSpeed);
+    city.update(dt, worldSpeed);
+    speedLines?.update(dt, Math.min(1, 0.45 + (worldSpeed - WORLD_SPEED) / 6));
   }
   renderer.render(scene, gameCamera);
 }
@@ -614,6 +634,7 @@ function updateCamera(dt, st) {
 function openQuestion(q) {
   if (!q || quizOpen) return;
   currentQuestion = q;
+  draftAnswer = null;
   quizOpen = true;
   paused = true;
   stopBgm();
@@ -651,61 +672,75 @@ function openQuestion(q) {
   };
 }
 
+function highlightDraftOption(option) {
+  $('quizOptions')
+    .querySelectorAll('button[data-option]')
+    .forEach((b) => {
+      b.disabled = false;
+      b.classList.remove('answer-correct', 'answer-wrong', 'answer-selected');
+      if (option && b.dataset.option === option) {
+        b.classList.add('answer-selected');
+      }
+    });
+}
+
 function answerQuestion(option) {
   if (!currentQuestion || !option) return;
   const q = currentQuestion;
   const opts = Array.isArray(q.options) ? q.options : [];
-  const rawKey = String(q.correctOption ?? q.correct_option ?? 'A').trim().toUpperCase();
-  const keyOpt = ['A', 'B', 'C', 'D'].includes(rawKey) ? rawKey : 'A';
   const optIdx = Math.max(0, Math.min(opts.length - 1, option.charCodeAt(0) - 65));
-  const keyIdx = Math.max(0, Math.min(opts.length - 1, keyOpt.charCodeAt(0) - 65));
-  const correct = option === keyOpt;
 
-  answers.push({
-    questionId: q.id,
-    category: q.category || '',
-    prompt: q.prompt || '',
-    options: opts,
-    selectedOption: option,
-    selectedText: opts[optIdx] || '',
-    correctOption: keyOpt,
-    correctText: opts[keyIdx] || '',
-    explanation: q.explanation || '',
-    motivation: q.motivation || '',
-    isCorrect: correct,
-  });
+  draftAnswer = {
+    option,
+    text: opts[optIdx] || '',
+  };
 
-  score += correct ? 50 : 0;
   try {
     sfx('select');
   } catch (_) {}
 
-  $('feedbackTitle').textContent = '? JAWABAN TERSIMPAN!';
-  $('feedbackExplanation').textContent =
-    'Terima kasih! Jawabanmu sudah dicatat. Kamu akan melihat hasil, kunci jawaban, dan pembahasannya setelah permainan berakhir.';
-
-  $('quizOptions')
-    .querySelectorAll('button')
-    .forEach((b) => {
-      b.disabled = true;
-      b.classList.remove('answer-correct', 'answer-wrong');
-      if (b.dataset.option === option) b.classList.add('answer-selected');
-    });
+  highlightDraftOption(option);
 
   $('quizInstruction').classList.add('hidden');
   $('quizFeedback').classList.remove('hidden');
-  resetGesture(900);
+  resetGesture(0);
   setGestureBadge('continue');
 
   $('continueGame').onclick = () => {
+    if (!currentQuestion) return;
+    const chosen = draftAnswer || { option, text: opts[optIdx] || '' };
+    const activeQ = currentQuestion;
+    const activeOpts = Array.isArray(activeQ.options) ? activeQ.options : [];
+    const rawKey = String(activeQ.correctOption ?? activeQ.correct_option ?? 'A').trim().toUpperCase();
+    const keyOpt = ['A', 'B', 'C', 'D'].includes(rawKey) ? rawKey : 'A';
+    const keyIdx = Math.max(0, Math.min(activeOpts.length - 1, keyOpt.charCodeAt(0) - 65));
+    const correct = chosen.option === keyOpt;
+
+    answers.push({
+      questionId: activeQ.id,
+      category: activeQ.category || '',
+      prompt: activeQ.prompt || '',
+      options: activeOpts,
+      selectedOption: chosen.option,
+      selectedText: chosen.text,
+      correctOption: keyOpt,
+      correctText: activeOpts[keyIdx] || '',
+      explanation: activeQ.explanation || '',
+      motivation: activeQ.motivation || '',
+      isCorrect: correct,
+    });
+
+    if (correct) score += 50;
+
     stage.classList.remove('quiz-active');
     resetDwell();
     resetGesture(0);
     setGestureBadge(null);
+    draftAnswer = null;
     currentQuestion = null;
     quizOpen = false;
     $('quizModal').classList.add('hidden');
-    setStatus('JAWABAN TERSIMPAN ? LANJUTKAN!', cameraActive);
+    setStatus('JAWABAN TERSIMPAN · LANJUTKAN!', cameraActive);
     paused = false;
     lastTime = performance.now();
     animationId = requestAnimationFrame(loop);
@@ -865,9 +900,9 @@ function quizHover(cx, cy, now) {
 }
 
 /* ---------------- gestur kuis ---------------- */
-const GESTURE_HOLD_MS = 550;
-const GESTURE_COOLDOWN_MS = 900;
-const GESTURE_GRACE_MS = 160;
+const GESTURE_HOLD_MS = 350;
+const GESTURE_COOLDOWN_MS = 250;
+const GESTURE_GRACE_MS = 220;
 const GESTURE_TITLE = {
   A: '1 JARI → A',
   B: '2 JARI → B',
@@ -895,21 +930,9 @@ function setGestureBadge(phase) {
 }
 
 function updateGestureBadgeUI(code, pct) {
-  const badge = $('gestureBadge');
-  if (!badge || badge.classList.contains('hidden')) return;
-  badge.querySelectorAll('.gb-guide figure').forEach((fig) => {
-    fig.classList.toggle('on', Boolean(code) && fig.dataset.g === code);
-  });
-  const label = $('gestureLabel');
   const bar = $('gestureBar');
-  if (label) {
-    label.textContent = code
-      ? `${GESTURE_TITLE[code] || code} · TAHAN ${Math.round(pct * 100)}%`
-      : gesturePhase === 'continue'
-        ? 'ACUNGKAN JEMPOL 👍 UNTUK LANJUT'
-        : '1 JARI = A · 2 JARI = B · 3 JARI = C';
-  }
-  if (bar) bar.style.width = `${clamp(pct * 100, 0, 100)}%`;
+  const safePct = clamp((Number(pct) || 0) * 100, 0, 100);
+  if (bar) bar.style.width = `${safePct}%`;
 }
 
 function resetGesture(cooldownMs = 0) {
@@ -931,14 +954,6 @@ function angleDeg(a, b, c) {
   if (mag1 < 1e-6 || mag2 < 1e-6) return 0;
   const cos = clamp((abx * cbx + aby * cby) / (mag1 * mag2), -1, 1);
   return (Math.acos(cos) * 180) / Math.PI;
-}
-
-function fingerState(lm, mcpIdx, pipIdx, tipIdx, palmScale) {
-  const pipAng = angleDeg(lm[mcpIdx], lm[pipIdx], lm[tipIdx]);
-  const reach = Math.hypot(lm[tipIdx].x - lm[0].x, lm[tipIdx].y - lm[0].y) / Math.max(palmScale, 1e-5);
-  if (pipAng >= 150 && reach >= 1.5) return 'ext';
-  if (pipAng <= 125 && reach <= 1.25) return 'curl';
-  return 'uncertain';
 }
 
 function thumbIsUp(lm, palmScale) {
@@ -969,7 +984,22 @@ function thumbIsUp(lm, palmScale) {
   );
 }
 
-function classifyQuizGesture(lm, feedbackActive) {
+function fingerState(lm, mcpIdx, pipIdx, tipIdx, palmScale) {
+  const pipAng = angleDeg(lm[mcpIdx], lm[pipIdx], lm[tipIdx]);
+  const reach =
+    Math.hypot(lm[tipIdx].x - lm[0].x, lm[tipIdx].y - lm[0].y) / Math.max(palmScale, 1e-5);
+  const tipAbovePip = lm[tipIdx].y < lm[pipIdx].y - palmScale * 0.06;
+
+  if ((pipAng >= 125 && reach >= 1.22) || (tipAbovePip && pipAng >= 115 && reach >= 1.15)) {
+    return 'ext';
+  }
+  if (pipAng <= 148 && reach <= 1.45 && !tipAbovePip) {
+    return 'curl';
+  }
+  return reach >= 1.26 ? 'ext' : 'curl';
+}
+
+function classifyQuizGesture(lm) {
   if (!Array.isArray(lm) || lm.length < 21) return null;
   const palmScale = Math.hypot(lm[9].x - lm[0].x, lm[9].y - lm[0].y);
   if (palmScale < 0.02) return null;
@@ -979,32 +1009,31 @@ function classifyQuizGesture(lm, feedbackActive) {
   const rng = fingerState(lm, 13, 14, 16, palmScale);
   const pnk = fingerState(lm, 17, 18, 20, palmScale);
 
-  const fingers = [idx, mid, rng, pnk];
-  if (fingers.some((s) => s === 'uncertain')) return null;
+  const idxExt = idx === 'ext';
+  const midExt = mid === 'ext';
+  const rngExt = rng === 'ext';
+  const pnkExt = pnk === 'ext';
 
-  const allCurled = fingers.every((s) => s === 'curl');
+  if (idxExt && !midExt && !rngExt && !pnkExt) return 'A';
+  if (idxExt && midExt && !rngExt && !pnkExt) return 'B';
+  if (idxExt && midExt && rngExt && !pnkExt) return 'C';
+
+  const allCurled = !idxExt && !midExt && !rngExt && !pnkExt;
   if (allCurled && thumbIsUp(lm, palmScale)) {
     return 'CONTINUE';
   }
-  if (feedbackActive) return null;
-
-  if (idx === 'ext' && mid === 'curl' && rng === 'curl' && pnk === 'curl') return 'A';
-  if (idx === 'ext' && mid === 'ext' && rng === 'curl' && pnk === 'curl') return 'B';
-  if (idx === 'ext' && mid === 'ext' && rng === 'ext' && pnk === 'curl') return 'C';
 
   return null;
 }
 
 function fireQuizGesture(code, feedbackActive) {
-  if (feedbackActive) {
-    if (code === 'CONTINUE') {
-      const btn = $('continueGame');
-      if (btn && !btn.disabled) btn.click();
-    }
+  if (feedbackActive && code === 'CONTINUE') {
+    const btn = $('continueGame');
+    if (btn && !btn.disabled) btn.click();
     return;
   }
   if (code === 'A' || code === 'B' || code === 'C') {
-    const btn = $('quizOptions')?.querySelector(`button[data-option="${code}"]:not(:disabled)`);
+    const btn = $('quizOptions')?.querySelector(`button[data-option="${code}"]`);
     if (btn) btn.click();
   }
 }
@@ -1118,8 +1147,9 @@ function handleHand(result) {
   if (!gestures) gestures = makeGestures();
   if (quizOpen) {
     const holdingGesture = updateQuizGesture(lm, t);
-    if (holdingGesture) {
-      dwellStart = t + 350;
+    if (holdingGesture || gestureCand) {
+      resetDwell();
+      dwellStart = t + 400;
     } else {
       quizHover(cursorSX, smoothedY, t);
     }

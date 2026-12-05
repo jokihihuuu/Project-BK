@@ -1,6 +1,7 @@
 /**
  * public/js/entities/player.js
  * Pemain 3D bersendi (articulated rig) — siswa laki-laki / perempuan (acuan: lembar karakter anime).
+ * Bentuk/tampilan karakter dibangun oleh ./character.js (buildCharacter); file ini hanya rig, pose, pegas, aksi & tabrakan.
  *
  *   const player = createPlayer({ character: 'male' | 'female', laneX:[-2.35,0,2.35], lane:1, z:2.7 });
  *   scene.add(player.group);
@@ -19,7 +20,8 @@
  * Arah: depan karakter = -Z (menjauhi kamera), kanan = +X.  Rotasi X positif = ayun ke depan.
  */
 import * as THREE from 'three';
-import { part, box, cyl, ball, bake, makePropMaterial, disposeAll, NAVY, PLAYER_Z } from '../utils/geo.js';
+import { disposeAll, PLAYER_Z } from '../utils/geo.js';
+import { buildCharacter, RIG } from './character.js';   // builder karakter (bentuk, rambut, seragam, ransel, sepatu)
 
 export const CHARACTERS = ['male', 'female'];
 const STORE_KEY = 'cyber-smart-character';
@@ -42,14 +44,11 @@ export function saveCharacter(g) {
 }
 
 /* ---------------- konstanta ukuran & warna ---------------- */
-const LU = 0.38, LL = 0.38, ANK = 0.08, HIP_Y = 0.84, CM_Y = 0.55, LAND_T = 0.16, HIT_T = 0.5;
-const SKIN = 0xF2C29B, HAIR = 0x4A2616, HAIR_HI = 0x7A3B1E, SHIRT = 0xFAF7EE, UNI = 0x1A2766, UNI2 = 0x232F78;
-const BLUE = 0x1677FF, GOLD = 0xFFD52A, WHITE = 0xFFFFFF, SHOE_N = 0x1A2766, PACK = 0x1B2A6B, PACK_HI = 0x3550B8, PACK2 = 0x16225A;
+const { LU, LL, ANK, HIP_Y, CM_Y } = RIG, LAND_T = 0.16, HIT_T = 0.5;   // dimensi rig dibaca dari character.js (satu sumber kebenaran)
 
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const damp = (c, t, l, dt) => c + (t - c) * (1 - Math.exp(-l * dt));
 const ss = x => { x = clamp(x, 0, 1); return x * x * (3 - 2 * x); };
-const cap = (r, len, color, y, ol = 0.02) => part(new THREE.CapsuleGeometry(r, Math.max(0.001, len - 2 * r), 4, 8), color, { p: [0, y, 0], ol });
 function spring(s, target, k, c, dt) { s.v += ((target - s.x) * k - s.v * c) * dt; s.x += s.v * dt; }
 const mkSpring = () => ({ x: 0, v: 0 });
 function smoothDamp(cur, target, vel, smooth, dt) {          // gaya Unity SmoothDamp (kritis teredam, tanpa overshoot)
@@ -62,134 +61,39 @@ function smoothDamp(cur, target, vel, smooth, dt) {          // gaya Unity Smoot
 /* ---------------- tekstur wajah (ekspresi) ---------------- */
 function faceTexture(expr, female) {
   const c = document.createElement('canvas'); c.width = c.height = 128;
-  const g = c.getContext('2d'), N = '#101B35', E = '#3A1F12';
+  const g = c.getContext('2d'), N = '#101B35', BR = female ? '#3A1F12' : '#2E1A0E';
   g.lineCap = 'round'; g.lineJoin = 'round';
-  const eye = (cx, cy, ry = 13.5) => {
-    g.fillStyle = N; g.beginPath(); g.ellipse(cx, cy, 10.5, ry, 0, 0, 6.283); g.fill();
-    g.fillStyle = E; g.beginPath(); g.ellipse(cx, cy + 1, 8.5, ry - 2, 0, 0, 6.283); g.fill();
-    g.fillStyle = '#fff'; g.beginPath(); g.arc(cx - 3, cy - ry * 0.3, 3.2, 0, 6.283); g.fill();
-    g.beginPath(); g.arc(cx + 3, cy + ry * 0.3, 1.6, 0, 6.283); g.fill();
-    if (female) { g.strokeStyle = N; g.lineWidth = 3; g.beginPath(); g.moveTo(cx + (cx < 64 ? -9 : 9), cy - ry + 3); g.lineTo(cx + (cx < 64 ? -14 : 14), cy - ry - 1); g.stroke(); }
+  // mata anime: garis kelopak tebal, iris cokelat berlapis (gelap di atas, hangat di bawah), pupil, dua kilau
+  const eye = (cx, cy, ry = 14, rx = 11) => {
+    g.fillStyle = N; g.beginPath(); g.ellipse(cx, cy, rx, ry, 0, 0, 6.283); g.fill();
+    const gr = g.createLinearGradient(0, cy - ry, 0, cy + ry); gr.addColorStop(0, '#3A1F12'); gr.addColorStop(0.55, '#7A4524'); gr.addColorStop(1, '#C07A3C');
+    g.fillStyle = gr; g.beginPath(); g.ellipse(cx, cy + 1.5, rx - 2, ry - 2.5, 0, 0, 6.283); g.fill();
+    g.fillStyle = N; g.beginPath(); g.ellipse(cx, cy + 0.5, rx * 0.42, ry * 0.5, 0, 0, 6.283); g.fill();
+    g.fillStyle = '#fff'; g.beginPath(); g.ellipse(cx - 3.5, cy - ry * 0.32, 3.6, 3.9, 0, 0, 6.283); g.fill();
+    g.beginPath(); g.arc(cx + 3.5, cy + ry * 0.38, 1.7, 0, 6.283); g.fill();
+    g.strokeStyle = N; g.lineWidth = 3.2; g.beginPath(); g.ellipse(cx, cy - 0.5, rx + 0.5, ry + 0.5, 0, Math.PI * 1.05, Math.PI * 1.95); g.stroke();   // kelopak atas
+    if (female) { const o = cx < 64 ? -1 : 1; g.lineWidth = 3; g.beginPath(); g.moveTo(cx + o * (rx - 1), cy - ry + 4); g.lineTo(cx + o * (rx + 6), cy - ry - 1); g.stroke(); }
   };
-  const brow = (x1, y1, x2, y2) => { g.strokeStyle = '#2B1608'; g.lineWidth = 5; g.beginPath(); g.moveTo(x1, y1); g.lineTo(x2, y2); g.stroke(); };
-  g.fillStyle = 'rgba(255,120,120,.28)'; g.beginPath(); g.ellipse(26, 78, 9, 5, 0, 0, 6.283); g.ellipse(102, 78, 9, 5, 0, 0, 6.283); g.fill();   // pipi merona
-  g.strokeStyle = N; g.lineWidth = 4;
+  const brow = (x1, y1, x2, y2, w = 5) => { g.strokeStyle = BR; g.lineWidth = female ? w - 0.8 : w + 0.8; g.beginPath(); g.moveTo(x1, y1); g.lineTo(x2, y2); g.stroke(); };
+  g.fillStyle = 'rgba(255,120,120,.3)'; g.beginPath(); g.ellipse(25, 80, 10, 5.5, 0, 0, 6.283); g.ellipse(103, 80, 10, 5.5, 0, 0, 6.283); g.fill();   // pipi merona
+  g.strokeStyle = N; g.lineWidth = 3.6;
   if (expr === 'ouch') {
     for (const cx of [40, 88]) { g.beginPath(); g.moveTo(cx - 9, 48); g.lineTo(cx + (cx < 64 ? 7 : -7), 58); g.lineTo(cx - 9, 68); g.stroke(); }
     brow(26, 34, 52, 40); brow(102, 34, 76, 40);
     g.beginPath(); g.moveTo(48, 100); for (let i = 0; i < 4; i++) g.lineTo(48 + (i + 1) * 8, 100 + (i % 2 ? 4 : -4)); g.stroke();
   } else if (expr === 'focus') {
-    eye(40, 60, 9); eye(88, 60, 9); brow(24, 36, 52, 46); brow(104, 36, 76, 46);
+    eye(40, 60, 10, 11); eye(88, 60, 10, 11); brow(24, 36, 52, 47); brow(104, 36, 76, 47);
     g.beginPath(); g.moveTo(52, 96); g.quadraticCurveTo(66, 102, 80, 92); g.stroke();
   } else if (expr === 'open') {
     eye(40, 58); eye(88, 58); brow(26, 30, 52, 32); brow(102, 30, 76, 32);
-    g.fillStyle = '#7A1F2A'; g.beginPath(); g.ellipse(64, 98, 15, 13, 0, 0, 6.283); g.fill(); g.stroke();
-    g.fillStyle = '#FF7A8A'; g.beginPath(); g.ellipse(64, 105, 9, 5, 0, 0, 6.283); g.fill();
+    g.fillStyle = '#7A1F2A'; g.beginPath(); g.moveTo(48, 92); g.quadraticCurveTo(64, 90, 80, 92); g.quadraticCurveTo(78, 114, 64, 114); g.quadraticCurveTo(50, 114, 48, 92); g.fill(); g.stroke();
+    g.fillStyle = '#fff'; g.fillRect(52, 92, 24, 4);                                  // gigi atas
+    g.fillStyle = '#FF7A8A'; g.beginPath(); g.ellipse(64, 108, 9, 4.5, 0, 0, 6.283); g.fill();
   } else {   // smile / idle
     eye(40, 58); eye(88, 58); brow(26, 34, 52, 33); brow(102, 34, 76, 33);
-    g.beginPath(); g.moveTo(46, 92); g.quadraticCurveTo(64, 110, 82, 92); g.stroke();
+    g.beginPath(); g.moveTo(48, 92); g.quadraticCurveTo(64, 108, 80, 92); g.stroke();
   }
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
-}
-
-/* ---------------- builder karakter ---------------- */
-function buildCharacter(gender, propMat, ds) {
-  const F = gender === 'female';
-  const M = parts => { const g = bake(parts); ds.push(g); return new THREE.Mesh(g, propMat); };
-  const P = (parent, x, y, z, order) => { const g = new THREE.Group(); g.position.set(x, y, z); if (order) g.rotation.order = order; parent.add(g); return g; };
-
-  const cm = new THREE.Group(); cm.position.y = CM_Y; cm.rotation.order = 'YXZ';
-  const pelvis = P(cm, 0, HIP_Y - CM_Y, 0, 'YXZ');
-  pelvis.add(M(F
-    ? [box(0.27, 0.14, 0.19, SKIN, { p: [0, 0.02, 0] }), cyl(0.175, 0.17, 0.06, UNI, { p: [0, 0.1, 0], s: [1, 1, 0.72], ol: 0.018 }, 14)]
-    : [box(0.3, 0.17, 0.2, UNI, { p: [0, 0.02, 0], ol: 0.02 }), cyl(0.19, 0.19, 0.05, 0x2B2420, { p: [0, 0.11, 0], s: [1, 1, 0.72] }, 14), box(0.06, 0.045, 0.02, GOLD, { p: [0, 0.11, -0.14] })]));
-
-  // kaki: hip → knee → ankle
-  const leg = sx => {
-    const hip = P(pelvis, sx * 0.1, 0, 0);
-    hip.add(M(F ? [cap(0.088, LU, SKIN, -LU / 2)] : [cap(0.105, LU, UNI, -LU / 2, 0.022)]));
-    const knee = P(hip, 0, -LU, 0);
-    knee.add(M(F
-      ? [cap(0.068, LL, SKIN, -LL / 2), cap(0.077, LL * 0.72, WHITE, -LL + LL * 0.36), cyl(0.082, 0.082, 0.03, 0xE8ECF8, { p: [0, -LL * 0.28, 0] }, 10)]
-      : [cap(0.088, LL, UNI, -LL / 2, 0.022), cyl(0.092, 0.092, 0.03, 0x16205A, { p: [0, -LL + 0.03, 0] }, 10)]));
-    const ankle = P(knee, 0, -LL, 0);
-    ankle.add(M([box(0.125, 0.075, 0.27, WHITE, { p: [0, -0.04, -0.06], ol: 0.02 }), box(0.13, 0.03, 0.285, SHOE_N, { p: [0, -0.07, -0.06], ol: 0.015 }),
-      box(0.132, 0.035, 0.1, SHOE_N, { p: [0, -0.035, -0.02] }), ball(0.05, WHITE, { p: [0, -0.04, -0.19], s: [1.1, 0.7, 0.9], ol: 0.015 })]));
-    return { hip, knee, ankle };
-  };
-  const legL = leg(-1), legR = leg(1);
-
-  // badan
-  const torso = P(pelvis, 0, 0.08, 0, 'YXZ');
-  const tp = [cyl(0.19, 0.165, 0.46, SHIRT, { p: [0, 0.23, 0], s: [1, 1, 0.7], ol: 0.02 }, 14), cyl(0.075, 0.09, 0.035, SHIRT, { p: [0, 0.475, 0], ol: 0.012 }, 10),
-    box(0.04, 0.36, 0.03, UNI, { p: [-0.13, 0.28, -0.105], ol: 0.01 }), box(0.04, 0.36, 0.03, UNI, { p: [0.13, 0.28, -0.105], ol: 0.01 })];   // tali ransel
-  if (!F) tp.push(box(0.1, 0.115, 0.02, GOLD, { p: [0.05, 0.27, -0.14], ol: 0.012 }), box(0.06, 0.075, 0.025, BLUE, { p: [0.05, 0.27, -0.15] }));   // badge saku
-  torso.add(M(tp));
-
-  // lengan: shoulder → elbow → wrist
-  const arm = sx => {
-    const sh = P(torso, sx * 0.215, 0.42, 0);
-    sh.add(M([cap(0.063, 0.27, SKIN, -0.135), cyl(0.083, 0.079, 0.15, SHIRT, { p: [0, -0.065, 0], ol: 0.018 }, 10), ball(0.075, SHIRT, { ol: 0.015 })]));
-    const el = P(sh, 0, -0.26, 0); el.add(M([cap(0.053, 0.25, SKIN, -0.125)]));
-    const wr = P(el, 0, -0.25, 0); wr.add(M([ball(0.062, SKIN, { p: [0, -0.045, 0], ol: 0.02 })]));
-    return { sh, el, wr };
-  };
-  const armL = arm(-1), armR = arm(1);
-
-  // leher + kepala + wajah + rambut
-  const neck = P(torso, 0, 0.49, 0); neck.add(M([cyl(0.05, 0.055, 0.08, SKIN, { p: [0, 0.02, 0] }, 8)]));
-  const head = P(neck, 0, 0.05, 0, 'YXZ');
-  head.add(M([ball(0.2, SKIN, { p: [0, 0.2, 0], s: [1, 1, 0.98], ol: 0.025 }, 2), ball(0.045, SKIN, { p: [-0.2, 0.19, 0], ol: 0.012 }), ball(0.045, SKIN, { p: [0.2, 0.19, 0], ol: 0.012 })]));
-  const faces = {}; for (const e of ['smile', 'open', 'focus', 'ouch']) { faces[e] = faceTexture(e, F); ds.push(faces[e]); }
-  faces.idle = faces.smile;
-  const faceMat = new THREE.MeshBasicMaterial({ map: faces.smile, transparent: true, depthWrite: false, toneMapped: false });
-  const faceGeo = new THREE.PlaneGeometry(0.31, 0.31); ds.push(faceMat, faceGeo);
-  const face = new THREE.Mesh(faceGeo, faceMat); face.position.set(0, 0.18, -0.203); face.rotation.y = Math.PI; head.add(face);   // sisi depan bidang menghadap -Z
-
-  const hair = P(head, 0, 0.2, 0);                                    // pivot rambut di pusat kepala
-  const pony = [];
-  if (F) {
-    hair.add(M([ball(0.222, HAIR, { p: [0, 0.05, 0.055], s: [1.03, 0.92, 1.03], ol: 0.02 }, 2),
-      ball(0.1, HAIR, { p: [-0.19, -0.01, 0.02], s: [0.6, 1.2, 0.9], ol: 0.016 }), ball(0.1, HAIR, { p: [0.19, -0.01, 0.02], s: [0.6, 1.2, 0.9], ol: 0.016 }),
-      ball(0.09, HAIR, { p: [-0.11, 0.16, -0.14], ol: 0.015 }), ball(0.1, HAIR, { p: [0, 0.18, -0.16], ol: 0.015 }), ball(0.09, HAIR, { p: [0.1, 0.16, -0.14], ol: 0.015 }),
-      part(new THREE.CapsuleGeometry(0.035, 0.12, 3, 6), HAIR, { p: [0.15, 0.07, -0.17], r: [0, 0, 0.4], ol: 0.012 }),
-      ball(0.05, HAIR_HI, { p: [-0.05, 0.29, -0.03] }), ball(0.045, HAIR_HI, { p: [0.08, 0.27, -0.06] }), ball(0.04, GOLD, { p: [0, 0.18, 0.2], ol: 0.012 })]));
-    const root = P(hair, 0, 0.17, 0.2, 'YXZ'); let parent = root;
-    const lens = [0.18, 0.17, 0.15], rad = [0.075, 0.066, 0.055];
-    for (let i = 0; i < 3; i++) {
-      const seg = P(parent, 0, i ? -lens[i - 1] : 0, 0, 'YXZ');
-      seg.add(M([cyl(rad[i], i === 2 ? 0.02 : rad[i] * 0.8, lens[i], i % 2 ? HAIR_HI : HAIR, { p: [0, -lens[i] / 2, 0], ol: 0.016 }, 8), ball(rad[i], HAIR, { ol: 0.012 })]));
-      pony.push(seg); parent = seg;
-    }
-  } else {
-    const H = (r, x, y, z, c = HAIR) => ball(r, c, { p: [x, y, z], ol: 0.018 });
-    hair.add(M([ball(0.222, HAIR, { p: [0, 0.05, 0.05], s: [1.02, 0.9, 1.02], ol: 0.02 }, 2), H(0.17, 0, -0.04, 0.12),
-      H(0.09, -0.12, 0.16, -0.14), H(0.1, 0, 0.18, -0.16), H(0.09, 0.12, 0.16, -0.14),
-      H(0.09, -0.17, 0.17, -0.02), H(0.09, 0.17, 0.17, -0.02), H(0.1, 0, 0.25, 0), H(0.08, 0.09, 0.23, -0.09), H(0.08, -0.1, 0.22, 0.07),
-      ball(0.055, HAIR_HI, { p: [0.05, 0.3, -0.02] }), ball(0.05, HAIR_HI, { p: [-0.1, 0.27, -0.06] }), ball(0.05, HAIR_HI, { p: [0.14, 0.2, -0.1] })]));
-  }
-
-  // ransel (pegas) + dasi / pita (pegas)
-  const pack = P(torso, 0, 0.4, 0.12);
-  const pk = [box(0.34, 0.44, 0.17, PACK, { p: [0, -0.14, 0.095], ol: 0.022 }), box(0.3, 0.05, 0.17, PACK_HI, { p: [0, 0.07, 0.095] }), box(0.1, 0.04, 0.03, PACK_HI, { p: [0, 0.1, 0.1] }),
-    box(0.26, 0.2, 0.06, PACK2, { p: [0, -0.22, 0.2], ol: 0.018 }), box(0.07, 0.22, 0.1, PACK2, { p: [-0.2, -0.2, 0.1], ol: 0.015 }), box(0.07, 0.22, 0.1, PACK2, { p: [0.2, -0.2, 0.1], ol: 0.015 })];
-  if (!F) pk.push(box(0.05, 0.2, 0.02, 0x0E1430, { p: [-0.08, -0.1, 0.2] }), box(0.05, 0.2, 0.02, 0x0E1430, { p: [0.08, -0.1, 0.2] }), box(0.035, 0.03, 0.025, 0xC9CED8, { p: [-0.08, -0.17, 0.21] }), box(0.035, 0.03, 0.025, 0xC9CED8, { p: [0.08, -0.17, 0.21] }));
-  pack.add(M(pk));
-  const tie = P(torso, 0, F ? 0.45 : 0.46, -0.145);
-  tie.add(M(F
-    ? [ball(0.035, UNI, { ol: 0.01 }), ball(0.055, UNI, { p: [-0.07, 0, 0], s: [1.2, 0.8, 0.5], ol: 0.01 }), ball(0.055, UNI, { p: [0.07, 0, 0], s: [1.2, 0.8, 0.5], ol: 0.01 }),
-      box(0.04, 0.1, 0.015, UNI, { p: [-0.035, -0.08, 0], r: [0, 0, 0.2] }), box(0.04, 0.1, 0.015, UNI, { p: [0.035, -0.08, 0], r: [0, 0, -0.2] })]
-    : [ball(0.04, UNI, { ol: 0.01 }), box(0.065, 0.28, 0.022, UNI, { p: [0, -0.17, -0.005], ol: 0.012 }), box(0.07, 0.06, 0.024, UNI, { p: [0, -0.33, -0.005] })]));
-
-  let skirt = null;
-  if (F) {
-    skirt = P(pelvis, 0, 0.03, 0);
-    skirt.add(M([part(new THREE.CylinderGeometry(0.165, 0.29, 0.3, 16, 1, true), UNI, { p: [0, -0.13, 0], s: [1, 1, 0.9], tint: t => ((t >> 1) % 2 ? UNI : UNI2) }),   // lipit bergantian
-      cyl(0.165, 0.29, 0.3, 0, { p: [0, -0.13, 0], s: [1, 1, 0.9], ol: 0.02, hullOnly: true }, 16)]));
-  }
-  return { cm, pelvis, torso, neck, head, hair, face, faceMat, faces, pack, tie, skirt, pony,
-    hipL: legL.hip, hipR: legR.hip, kneeL: legL.knee, kneeR: legR.knee, ankleL: legL.ankle, ankleR: legR.ankle,
-    shL: armL.sh, shR: armR.sh, elL: armL.el, elR: armR.el, wrL: armL.wr, wrR: armR.wr };
 }
 
 /* ---------------- pose (kunci sendi) ---------------- */
@@ -229,7 +133,6 @@ export function createPlayer(options = {}) {
   const group = new THREE.Group(); group.name = 'player'; group.position.z = o.z;
   const root = new THREE.Group(); group.add(root);
   const sharedDs = [], charDs = [];
-  const propMat = makePropMaterial(); sharedDs.push(propMat);
   const floor = buildFloor(sharedDs); group.add(floor.group);
 
   let rig = null, character = CHARACTERS.includes(o.character) ? o.character : 'male';
@@ -246,7 +149,7 @@ export function createPlayer(options = {}) {
   function setCharacter(g) {
     if (!CHARACTERS.includes(g)) return character;
     if (rig) { root.remove(rig.cm); disposeAll(charDs); charDs.length = 0; }
-    character = g; rig = buildCharacter(g, propMat, charDs); root.add(rig.cm);
+    character = g; rig = buildCharacter(g, charDs, { faceTexture }); root.add(rig.cm);
     resetJoints(); S.expr = 'smile'; S.prevBodyY = HIP_Y; applyPose(0.016, 0, true);
     return character;
   }

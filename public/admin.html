@@ -3,7 +3,9 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Admin BK — CYBER SMART RUN</title>
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="shortcut icon" href="/favicon.svg">
+  <title>Admin BK - CYBER SMART RUN</title>
   <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
   <script id="tailwind-config">
     /** @type {import('tailwindcss').Config} */
@@ -125,6 +127,29 @@
       direction: ltr;
       vertical-align: middle;
     }
+    .game-brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-family: "Bricolage Grotesque", Rubik, sans-serif;
+      font-weight: 800;
+      font-size: clamp(16px, 2.2vw, 22px);
+      letter-spacing: 0.4px;
+      color: #FFFFFF;
+      text-decoration: none;
+      line-height: 1;
+    }
+    .brand-logo {
+      width: 36px;
+      height: 36px;
+      flex: none;
+      display: block;
+      object-fit: contain;
+    }
+    .gt-run {
+      color: #FFD52A;
+      font-style: italic;
+    }
     .comic-shadow { box-shadow: 4px 4px 0px #101B35; }
     .comic-shadow-lg { box-shadow: 6px 6px 0px #101B35; }
     .comic-shadow-xl { box-shadow: 8px 8px 0px #101B35; }
@@ -143,15 +168,12 @@
 </head>
 <body class="bg-light-surface text-light-on-surface font-body antialiased selection:bg-comic-yellow selection:text-deep-navy">
   <div class="min-h-screen flex flex-col">
-    <header class="sticky top-0 z-50 bg-deep-navy text-light-on-primary border-b-4 border-electric-blue halftone-dark">
+<!-- HEADER / NAVIGATION -->
+    <header class="sticky top-0 z-50 bg-deep-navy text-light-on-primary border-b-4 border-deep-navy halftone-dark">
       <div class="max-w-7xl mx-auto px-gutter-md md:px-page-margin py-gutter-md flex items-center justify-between gap-gutter-sm">
-        <a href="/" class="inline-flex items-center gap-gutter-sm shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-comic-yellow rounded-md">
-          <span class="inline-flex items-center justify-center w-9 h-9 md:w-10 md:h-10 bg-comic-yellow text-on-comic-yellow border-2 border-deep-navy rounded-md font-headline text-title-lg md:text-headline-md">
-            C
-          </span>
-          <span class="font-headline text-label-lg md:text-headline-md uppercase tracking-tight text-light-on-primary whitespace-nowrap">
-            CYBER SMART <span class="text-comic-yellow italic">RUN</span>
-          </span>
+        <a href="/" class="game-brand shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-comic-yellow rounded-md">
+          <img class="brand-logo" src="/favicon.svg" alt="Cyber Smart Run" width="36" height="36">
+          <span>CYBER SMART <em class="gt-run">RUN</em></span>
         </a>
 
         <div class="inline-flex items-center gap-2 bg-light-primary text-light-on-primary border-2 border-comic-yellow rounded-full px-3.5 py-1.5 shrink-0">
@@ -218,7 +240,7 @@
               </form>
 
               <!-- Back Link -->
-              <div class="pt-gutter-sm border-t-2 border-deep-navy/15 flex items-center justify-between">
+              <div class="pt-gutter-sm border-t-2 border-deep-navy/15 flex items-center justify-between gap-gutter-sm flex-wrap">
                 <a href="/" class="inline-flex items-center gap-1.5 font-label text-label-lg font-bold text-light-primary hover:text-deep-navy transition-colors duration-state-change">
                   <span>← Kembali ke website</span>
                 </a>
@@ -240,7 +262,7 @@
           </svg>
         </div>
 
-        <div class="relative z-10 max-w-7xl mx-auto px-gutter-md md:px-page-margin py-gutter-xl flex flex-col md:flex-row md:items-center justify-between gap-gutter-lg">
+        <div class="relative z-10 max-w-7xl mx-auto px-gutter-md md:px-page-margin py-gutter-lg md:py-gutter-xl flex flex-col md:flex-row md:items-center justify-between gap-gutter-lg">
           <div class="flex flex-col items-start gap-gutter-sm">
             <span class="inline-block bg-light-primary text-light-on-primary border-2 border-deep-navy rounded-md px-3 py-1 font-label text-label-sm font-bold uppercase tracking-wider comic-shadow">
               CYBER SMART DATA CENTER
@@ -253,9 +275,9 @@
             </p>
           </div>
 
-          <div class="shrink-0">
+          <div class="shrink-0 self-start md:self-auto">
             <!-- COMPONENT: button-primary -->
-            <button id="logoutBtn" type="button" class="inline-flex items-center justify-center gap-2 bg-comic-yellow text-on-comic-yellow font-label border-2 border-deep-navy rounded-md px-6 py-3.5 comic-shadow comic-shadow-hover transition-transform duration-state-change ease-state-change uppercase tracking-wide whitespace-nowrap">
+            <button id="logoutBtn" type="button" class="inline-flex items-center justify-center gap-2 bg-comic-yellow text-on-comic-yellow font-label border-2 border-deep-navy rounded-md px-5 py-3 comic-shadow comic-shadow-hover transition-transform duration-state-change ease-state-change uppercase tracking-wide whitespace-nowrap">
               <span data-design-text-token="label-lg" class="text-label-lg font-bold">LOGOUT ↗</span>
             </button>
           </div>
@@ -263,13 +285,13 @@
       </section>
 
       <!-- STATISTICS CARDS -->
-      <section aria-label="Ringkasan statistik permainan" class="max-w-7xl mx-auto px-gutter-md md:px-page-margin pt-gutter-xl pb-gutter-lg">
+      <section aria-label="Ringkasan statistik permainan" class="max-w-7xl mx-auto px-gutter-md md:px-page-margin pt-gutter-lg md:pt-gutter-xl pb-gutter-lg">
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-gutter-lg items-stretch">
           <!-- Card 1: TOTAL PEMAIN -->
           <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="h-full bg-light-surface-variant text-deep-navy border-4 border-deep-navy rounded-lg overflow-hidden comic-shadow-lg comic-card-hover transition-transform duration-state-change ease-state-change flex flex-col justify-between">
             <div class="h-2.5 bg-electric-blue border-b-2 border-deep-navy"></div>
             <div class="p-gutter-lg flex items-center justify-between gap-gutter-md">
-              <div class="flex flex-col gap-1">
+              <div class="flex flex-col gap-1 min-w-0">
                 <h2 class="font-label text-label-sm font-bold uppercase tracking-wider text-light-on-surface-variant">TOTAL PEMAIN</h2>
                 <p id="totalStudents" class="font-headline text-headline-lg text-deep-navy tabular-nums">0</p>
               </div>
@@ -283,7 +305,7 @@
           <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="h-full bg-light-surface-variant text-deep-navy border-4 border-deep-navy rounded-lg overflow-hidden comic-shadow-lg comic-card-hover transition-transform duration-state-change ease-state-change flex flex-col justify-between">
             <div class="h-2.5 bg-comic-yellow border-b-2 border-deep-navy"></div>
             <div class="p-gutter-lg flex items-center justify-between gap-gutter-md">
-              <div class="flex flex-col gap-1">
+              <div class="flex flex-col gap-1 min-w-0">
                 <h2 class="font-label text-label-sm font-bold uppercase tracking-wider text-light-on-surface-variant">TOTAL MYSTERY BOX</h2>
                 <p id="totalBoxes" class="font-headline text-headline-lg text-deep-navy tabular-nums">0</p>
               </div>
@@ -297,7 +319,7 @@
           <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="h-full bg-light-surface-variant text-deep-navy border-4 border-deep-navy rounded-lg overflow-hidden comic-shadow-lg comic-card-hover transition-transform duration-state-change ease-state-change flex flex-col justify-between">
             <div class="h-2.5 bg-comic-red border-b-2 border-deep-navy"></div>
             <div class="p-gutter-lg flex items-center justify-between gap-gutter-md">
-              <div class="flex flex-col gap-1">
+              <div class="flex flex-col gap-1 min-w-0">
                 <h2 class="font-label text-label-sm font-bold uppercase tracking-wider text-light-on-surface-variant">RATA-RATA SKOR</h2>
                 <p id="averageScore" class="font-headline text-headline-lg text-deep-navy tabular-nums">0</p>
               </div>
@@ -311,7 +333,7 @@
           <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="h-full bg-light-surface-variant text-deep-navy border-4 border-deep-navy rounded-lg overflow-hidden comic-shadow-lg comic-card-hover transition-transform duration-state-change ease-state-change flex flex-col justify-between">
             <div class="h-2.5 bg-cyan-accent border-b-2 border-deep-navy"></div>
             <div class="p-gutter-lg flex items-center justify-between gap-gutter-md">
-              <div class="flex flex-col gap-1">
+              <div class="flex flex-col gap-1 min-w-0">
                 <h2 class="font-label text-label-sm font-bold uppercase tracking-wider text-light-on-surface-variant">JAWABAN BENAR</h2>
                 <p id="totalCorrect" class="font-headline text-headline-lg text-deep-navy tabular-nums">0</p>
               </div>
@@ -329,7 +351,7 @@
           <!-- Table Toolbar -->
           <div class="p-gutter-lg border-b-4 border-deep-navy bg-light-surface flex flex-col sm:flex-row sm:items-center justify-between gap-gutter-md">
             <div class="flex items-center gap-gutter-sm">
-              <span class="inline-flex items-center justify-center w-9 h-9 bg-comic-yellow text-deep-navy border-2 border-deep-navy rounded-md comic-shadow">
+              <span class="inline-flex items-center justify-center w-9 h-9 bg-comic-yellow text-deep-navy border-2 border-deep-navy rounded-md comic-shadow shrink-0">
                 <span class="material-symbols-outlined text-title-lg" aria-hidden="true">leaderboard</span>
               </span>
               <h2 class="font-headline text-headline-md uppercase text-deep-navy">DATA PERMAINAN</h2>

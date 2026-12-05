@@ -3,7 +3,9 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Cyber Smart — Bijak Bermedia Sosial</title>
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="shortcut icon" href="/favicon.svg">
+  <title>Cyber Smart - Bijak Bermedia Sosial</title>
   <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
   <script id="tailwind-config">
     /** @type {import('tailwindcss').Config} */
@@ -125,6 +127,29 @@
       direction: ltr;
       vertical-align: middle;
     }
+    .game-brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-family: "Bricolage Grotesque", Rubik, sans-serif;
+      font-weight: 800;
+      font-size: clamp(16px, 2.2vw, 22px);
+      letter-spacing: 0.4px;
+      color: #FFFFFF;
+      text-decoration: none;
+      line-height: 1;
+    }
+    .brand-logo {
+      width: 36px;
+      height: 36px;
+      flex: none;
+      display: block;
+      object-fit: contain;
+    }
+    .gt-run {
+      color: #FFD52A;
+      font-style: italic;
+    }
     .comic-shadow { box-shadow: 4px 4px 0px #101B35; }
     .comic-shadow-lg { box-shadow: 6px 6px 0px #101B35; }
     .comic-shadow-xl { box-shadow: 8px 8px 0px #101B35; }
@@ -175,13 +200,9 @@
     <header class="sticky top-0 z-50 bg-deep-navy text-light-on-primary border-b-4 border-deep-navy halftone-dark">
       <div class="max-w-7xl mx-auto px-gutter-md md:px-page-margin py-gutter-md flex items-center justify-between gap-gutter-sm">
         <!-- Logo -->
-        <a href="#beranda" class="inline-flex items-center gap-gutter-sm shrink-0 group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-comic-yellow rounded-md">
-          <span class="inline-flex items-center justify-center w-9 h-9 md:w-10 md:h-10 bg-comic-yellow text-on-comic-yellow border-2 border-deep-navy rounded-md font-headline text-title-lg md:text-headline-md">
-            C
-          </span>
-          <span class="font-headline text-label-lg md:text-headline-md uppercase tracking-tight text-light-on-primary whitespace-nowrap">
-            CYBER SMART <span class="text-comic-yellow italic">RUN</span>
-          </span>
+        <a class="game-brand shrink-0" href="/">
+          <img class="brand-logo" src="/favicon.svg" alt="Cyber Smart Run" width="36" height="36">
+          <span>CYBER SMART <em class="gt-run">RUN</em></span>
         </a>
 
         <!-- Desktop Nav -->
@@ -634,11 +655,9 @@
         <div class="flex flex-col md:flex-row items-start md:items-center justify-between gap-gutter-lg pb-gutter-lg border-b-2 border-electric-blue/40">
           <!-- Brand -->
           <div class="flex items-center gap-gutter-sm">
-            <span class="inline-flex items-center justify-center w-10 h-10 bg-comic-yellow text-on-comic-yellow border-2 border-deep-navy rounded-md font-headline text-headline-md">
-              C
-            </span>
+            <img class="brand-logo" src="/favicon.svg" alt="Cyber Smart Run" width="40" height="40">
             <div>
-              <p class="font-headline text-title-lg uppercase">CYBER SMART RUN</p>
+              <p class="font-headline text-title-lg uppercase">CYBER SMART <span class="gt-run">RUN</span></p>
               <p class="font-label text-label-sm text-comic-yellow italic">Stay Smart Online!</p>
             </div>
           </div>

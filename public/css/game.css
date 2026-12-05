@@ -173,14 +173,116 @@ body{background:radial-gradient(circle at 12% 0%,#e4eaff 0,#f6f3ff 38%,#ebe7ff 1
 .gb-guide img{height:52px;width:auto;display:block;margin:0 auto}
 .gesture-badge[data-phase="options"] figure[data-g="CONTINUE"],
 .gesture-badge[data-phase="continue"] figure:not([data-g="CONTINUE"]){display:none}
-.gb-live{display:flex;align-items:center;gap:8px;margin-top:6px}
-.gb-bar{flex:1;height:6px;border-radius:6px;background:#ffffff26;overflow:hidden}
-.gb-bar b{display:block;height:100%;width:0;background:#1677FF;transition:width .08s linear}
+
+.quiz-box {
+  position: relative;
+  overflow: hidden;
+}
+
+.quiz-top-progress {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 7px;
+  background: rgba(16, 27, 53, 0.12);
+  overflow: hidden;
+  z-index: 5;
+}
+
+.quiz-top-progress b {
+  display: block;
+  height: 100%;
+  width: 0;
+  background: linear-gradient(90deg, #1677FF, #24D8E8, #FFD52A);
+  transition: width 0.08s linear;
+}
+
+.quiz-feedback {
+  margin-top: 16px;
+  background: transparent !important;
+  border: 0 !important;
+  padding: 0 !important;
+}
+
+.quiz-feedback .yellow-btn {
+  width: 100%;
+}
 
 /* ===== LAYOUT BARU: HUD pill, CAM PIP, tombol bulat ===== */
-body.game-page .play-area .camera-stage{height:min(78vh,820px);min-height:440px;border:5px solid #1677ff;border-radius:28px;box-shadow:0 10px 0 #101b35,0 22px 46px #101b3566;background:linear-gradient(180deg,#4aa8ff 0%,#8fd0ff 38%,#d6efff 58%,#7aa0c8 100%)}
-body.game-page .play-area.is-fullscreen .camera-stage{border:0;border-radius:0;box-shadow:none;height:100%;min-height:0}
-body.game-page .camera-stage .stage-vignette{background:radial-gradient(ellipse at center,transparent 62%,rgba(16,27,53,.28))}
+body.game-page .play-area .camera-stage .hud {
+  top: 12px;
+  left: calc(50% - clamp(85px, 11vw, 135px));
+  transform: translateX(-50%);
+}
+
+/* Kotak CAM tetap di kanan atas, sejajar baris HUD */
+body.game-page .play-area .camera-stage .cam-pip {
+  position: absolute;
+  z-index: 8;
+  top: 12px;
+  right: 14px;
+  left: auto;
+  width: clamp(140px, 22%, 250px);
+  aspect-ratio: 4/3;
+  border: 4px solid #fff;
+  border-radius: 18px;
+  overflow: hidden;
+  background: #101b35;
+  box-shadow: 0 8px 22px #101b3566;
+}
+
+/* Status tracking tepat di bawah kotak CAM di sisi kanan */
+body.game-page .play-area .camera-stage .tracking-status {
+  top: calc(12px + clamp(140px, 22%, 250px) * 3 / 4 + 8px);
+  right: 14px;
+  left: auto;
+  width: clamp(140px, 22%, 250px);
+}
+
+body.game-page .play-area.is-fullscreen .camera-stage .cam-pip {
+  top: 12px;
+  right: 14px;
+  left: auto;
+}
+
+body.game-page .play-area.is-fullscreen .camera-stage .tracking-status {
+  top: calc(12px + clamp(140px, 22%, 250px) * 3 / 4 + 8px);
+  right: 14px;
+  left: auto;
+  width: clamp(140px, 22%, 250px);
+  max-width: none;
+}
+
+@media (max-width: 760px) {
+  body.game-page .play-area .camera-stage .hud {
+    top: 8px;
+    left: calc(50% - 14vw);
+  }
+  body.game-page .play-area .camera-stage .cam-pip {
+    top: 8px;
+    right: 8px;
+    left: auto;
+    width: 28%;
+  }
+  body.game-page .play-area .camera-stage .tracking-status {
+    top: calc(8px + 28vw * 3 / 4 + 6px);
+    right: 8px;
+    left: auto;
+    width: 28%;
+  }
+  body.game-page .play-area.is-fullscreen .camera-stage .cam-pip {
+    top: 8px;
+    right: 8px;
+    left: auto;
+  }
+  body.game-page .play-area.is-fullscreen .camera-stage .tracking-status {
+    top: calc(8px + 28vw * 3 / 4 + 6px);
+    right: 8px;
+    left: auto;
+    width: 28%;
+  }
+}
 
 /* HUD pill tengah-atas + ikon komik dari hud.js */
 body.game-page .play-area .camera-stage .hud{position:absolute;z-index:8;top:12px;left:50%;right:auto;transform:translateX(-50%);margin:0;display:flex;grid-template-columns:none;gap:10px;width:max-content;max-width:calc(100% - 24px);pointer-events:none}
@@ -233,6 +335,8 @@ body.game-page .camera-stage .gc-end{color:#e43f68}
 }
 
 /* ===== INTRO.CSS: Latar biru, Header baru, & Layar #gameIntro ===== */
+.game-brand{display:inline-flex;align-items:center;gap:10px}
+.brand-logo{width:36px;height:36px;flex:none;display:block;border-radius:10px;box-shadow:3px 3px 0 #000;object-fit:contain}
 html{background:linear-gradient(180deg,#2986ff 0%,#0f5fd4 100%)}
 body.game-page{background:radial-gradient(rgba(255,255,255,.14) 1.5px,transparent 1.5px) 0 0/16px 16px,linear-gradient(180deg,#2986ff 0%,#0f5fd4 100%);color:#101B35;font-family:Rubik,Arial,sans-serif}
 body.game-page .game-shell{max-width:1120px;margin:24px auto 56px;padding:0 16px 48px}
