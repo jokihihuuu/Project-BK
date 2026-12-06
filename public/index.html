@@ -115,7 +115,21 @@
   </script>
   <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@700;800&amp;family=Rubik:ital,wght@0,400;0,500;0,700;1,700;1,800&amp;family=Space+Mono:wght@700&amp;display=swap" rel="stylesheet">
   <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <link rel="stylesheet" href="/css/popup.css">
   <style>
+    html {
+      scroll-padding-top: 84px;
+    }
+
+    #beranda,
+    #tentang,
+    #fitur,
+    #manfaat,
+    #cara-bermain,
+    #daftar {
+      scroll-margin-top: -27px;
+    }
+
     .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
       display: inline-block;
       width: 1em;
@@ -502,7 +516,7 @@
       </section>
 
       <!-- HOW TO PLAY SECTION -->
-      <section id="cara-bermain" class="py-gutter-xl md:py-section bg-deep-navy text-light-on-primary border-b-4 border-deep-navy halftone-blue">
+      <section id="cara-bermain" class="py-12 md:py-16 bg-deep-navy text-light-on-primary border-b-4 border-deep-navy halftone-blue">
         <div class="max-w-7xl mx-auto px-gutter-md md:px-page-margin">
           <div class="flex flex-col md:flex-row md:items-end justify-between gap-gutter-md mb-gutter-xl">
             <div>
@@ -694,6 +708,7 @@
       });
     }
   </script>
+  <script src="/js/popup.js"></script>
   <script src="/js/home.js"></script>
 </body>
 </html>

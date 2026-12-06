@@ -115,6 +115,7 @@
   </script>
   <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@700;800&amp;family=Rubik:ital,wght@0,400;0,500;0,700;1,700;1,800&amp;family=Space+Mono:wght@700&amp;display=swap" rel="stylesheet">
   <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <link rel="stylesheet" href="/css/popup.css">
   <style>
     .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
       display: inline-block;
@@ -275,7 +276,12 @@
             </p>
           </div>
 
-          <div class="shrink-0 self-start md:self-auto">
+          <div class="shrink-0 self-start md:self-auto flex flex-wrap items-center gap-gutter-sm">
+            <!-- COMPONENT: button-secondary (Kelola Quiz) -->
+            <a id="manageQuizBtn" href="/admin-quiz.html" class="inline-flex items-center justify-center gap-2 bg-cyan-accent text-deep-navy font-label border-2 border-deep-navy rounded-md px-5 py-3 comic-shadow comic-shadow-hover transition-transform duration-state-change ease-state-change uppercase tracking-wide whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-electric-blue">
+              <span class="material-symbols-outlined text-label-lg" aria-hidden="true">edit_note</span>
+              <span data-design-text-token="label-lg" class="text-label-lg font-bold">KELOLA QUIZ</span>
+            </a>
             <!-- COMPONENT: button-primary -->
             <button id="logoutBtn" type="button" class="inline-flex items-center justify-center gap-2 bg-comic-yellow text-on-comic-yellow font-label border-2 border-deep-navy rounded-md px-5 py-3 comic-shadow comic-shadow-hover transition-transform duration-state-change ease-state-change uppercase tracking-wide whitespace-nowrap">
               <span data-design-text-token="label-lg" class="text-label-lg font-bold">LOGOUT ↗</span>
@@ -358,9 +364,15 @@
             </div>
 
             <!-- Search Input -->
-            <div class="w-full sm:w-80 relative flex items-center">
-              <span class="material-symbols-outlined absolute left-3 text-deep-navy" aria-hidden="true">search</span>
-              <input id="searchInput" type="search" aria-label="Cari nama atau sekolah" placeholder="Cari nama / sekolah..." class="w-full bg-light-surface-variant text-deep-navy font-body text-body-md border-2 border-deep-navy rounded-md pl-10 pr-4 py-2.5 placeholder:text-light-on-surface-variant/60 focus:border-electric-blue focus:ring-2 focus:ring-electric-blue/30 focus:outline-none">
+            <div class="w-full sm:w-auto flex items-center gap-3">
+              <button id="deleteSelectedBtn" type="button" class="hidden shrink-0 inline-flex items-center gap-1.5 bg-light-tertiary text-light-on-tertiary font-label text-label-sm font-bold uppercase border-2 border-deep-navy rounded-md px-3.5 py-2.5 comic-shadow comic-shadow-hover transition-transform duration-state-change">
+                <span class="material-symbols-outlined text-title-lg" aria-hidden="true">delete</span>
+                <span>HAPUS (<span id="selectedCount">0</span>)</span>
+              </button>
+              <div class="flex-1 sm:flex-none sm:w-80 relative flex items-center">
+                <span class="material-symbols-outlined absolute left-3 text-deep-navy" aria-hidden="true">search</span>
+                <input id="searchInput" type="search" aria-label="Cari nama atau sekolah" placeholder="Cari nama / sekolah..." class="w-full bg-light-surface-variant text-deep-navy font-body text-body-md border-2 border-deep-navy rounded-md pl-10 pr-4 py-2.5 placeholder:text-light-on-surface-variant/60 focus:border-electric-blue focus:ring-2 focus:ring-electric-blue/30 focus:outline-none">
+              </div>
             </div>
           </div>
 
@@ -375,10 +387,19 @@
                   <th scope="col" class="py-3.5 px-gutter-md font-label text-label-sm font-bold uppercase tracking-wider">KOIN</th>
                   <th scope="col" class="py-3.5 px-gutter-md font-label text-label-sm font-bold uppercase tracking-wider">BOX</th>
                   <th scope="col" class="py-3.5 px-gutter-md font-label text-label-sm font-bold uppercase tracking-wider text-right">DETAIL</th>
+                  <th scope="col" class="py-3.5 px-gutter-md w-14 text-center">
+                    <span class="inline-flex items-center justify-center gap-2">
+                      <span class="material-symbols-outlined text-title-lg" aria-hidden="true">delete</span>
+                      <label class="row-check row-check--head" title="Pilih semua data yang tampil">
+                        <input id="selectAll" type="checkbox" class="row-check__input" aria-label="Pilih semua data yang tampil">
+                        <span class="row-check__box" aria-hidden="true"></span>
+                      </label>
+                    </span>
+                  </th>
                 </tr>
               </thead>
               <tbody id="submissionRows" class="divide-y-2 divide-deep-navy/15">
-                <tr><td colspan="6" class="py-gutter-xl px-gutter-md text-center font-body text-body-md text-light-on-surface-variant">Memuat data...</td></tr>
+                <tr><td colspan="7" class="py-gutter-xl px-gutter-md text-center font-body text-body-md text-light-on-surface-variant">Memuat data...</td></tr>
               </tbody>
             </table>
           </div>
@@ -424,6 +445,7 @@
       });
     })();
   </script>
+  <script src="/js/popup.js"></script>
   <script src="/js/admin.js"></script>
 </body>
 </html>

@@ -120,6 +120,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
   <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@700;800&family=Rubik:ital,wght@0,400;0,500;0,700;1,700&family=Space+Mono:wght@700&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
 <link rel="stylesheet" href="/css/game.css">
+<link rel="stylesheet" href="/css/popup.css">
   <style>
     .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
       display: inline-block;
@@ -250,76 +251,114 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         <div class="p-gutter-md md:p-gutter-xl flex flex-col gap-gutter-lg">
 
           <!-- 3. HERO & CHARACTER PICKER BANNER -->
-          <section aria-label="Briefing dan pilih karakter" class="relative rounded-xl border-4 border-arcade-black comic-shadow-black overflow-hidden bg-deep-navy p-gutter-md md:p-gutter-xl">
-            <!-- Diagonal Split Background & Halftone Texture -->
-            <div class="absolute inset-0 pointer-events-none" aria-hidden="true">
-              <div class="absolute inset-0 halftone-dark"></div>
+          <section
+            aria-label="Briefing dan pilih karakter"
+            class="relative rounded-xl border-4 border-arcade-black comic-shadow-black overflow-hidden"
+            style="position: relative; background: #101B35; padding: clamp(20px, 3vw, 36px);"
+          >
+            <!-- LAYER 1: Gradasi kuning lembut memenuhi tinggi banner & pudar ke kiri -->
+            <div
+              aria-hidden="true"
+              style="
+                position: absolute;
+                top: 0;
+                bottom: 0;
+                right: 0;
+                width: 78%;
+                pointer-events: none;
+                background: linear-gradient(
+                  270deg,
+                  rgba(255, 213, 42, 0.95) 0%,
+                  rgba(255, 213, 42, 0.72) 34%,
+                  rgba(255, 213, 42, 0.36) 62%,
+                  rgba(255, 213, 42, 0.10) 84%,
+                  rgba(255, 213, 42, 0) 100%
+                );
+              "
+            ></div>
 
-              <svg viewBox="0 0 1000 420" preserveAspectRatio="none" class="hidden lg:block absolute inset-0 w-full h-full">
-                <polygon points="525,0 578,0 488,420 435,420" fill="#1677FF" stroke="#151515" stroke-width="5"></polygon>
-                <polygon points="548,0 572,0 482,420 458,420" fill="#24D8E8"></polygon>
-                <polygon points="578,0 1000,0 1000,420 488,420" fill="#FFD52A" stroke="#151515" stroke-width="5"></polygon>
-              </svg>
-              <div class="hidden lg:block absolute inset-0 halftone-light" style="clip-path: polygon(57.8% 0, 100% 0, 100% 100%, 48.8% 100%);"></div>
+            <!-- LAYER 2: Tekstur Halftone di atas navy & gradasi -->
+            <div
+              aria-hidden="true"
+              style="
+                position: absolute;
+                inset: 0;
+                pointer-events: none;
+                background-image: radial-gradient(rgba(255, 255, 255, 0.16) 1.5px, transparent 1.5px);
+                background-size: 14px 14px;
+              "
+            ></div>
 
-              <svg viewBox="0 0 400 600" preserveAspectRatio="none" class="lg:hidden absolute inset-0 w-full h-full">
-                <polygon points="0,315 400,285 400,312 0,342" fill="#1677FF" stroke="#151515" stroke-width="4"></polygon>
-                <polygon points="0,324 400,294 400,304 0,334" fill="#24D8E8"></polygon>
-                <polygon points="0,338 400,308 400,600 0,600" fill="#FFD52A" stroke="#151515" stroke-width="4"></polygon>
-              </svg>
-              <div class="lg:hidden absolute inset-0 halftone-light" style="clip-path: polygon(0 56.3%, 100% 51.3%, 100% 100%, 0 100%);"></div>
-            </div>
+            <!-- LAYER 3: Panel Kuning Solid Full-Height di Sisi Kanan (Desktop) -->
+            <div
+              aria-hidden="true"
+              class="hidden lg:block"
+              style="
+                position: absolute;
+                top: 0;
+                bottom: 0;
+                right: 0;
+                width: 40%;
+                background: #FFD52A;
+                border-top-left-radius: 36px;
+                border-bottom-left-radius: 36px;
+                pointer-events: none;
+              "
+            ></div>
 
+            <!-- KONTEN UTAMA -->
             <div class="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg items-center">
-
-              <!-- Left Column -->
-              <div class="lg:col-span-7 flex flex-col items-start gap-gutter-sm">
-                <div class="inline-flex items-center gap-2 bg-light-primary text-light-on-primary border-2 border-comic-yellow rounded-full px-4 py-1 comic-shadow-black">
+              <!-- Kolom Kiri -->
+              <div class="lg:col-span-5 flex flex-col items-start gap-gutter-md">
+                <div class="inline-flex items-center gap-2 bg-[#0D4FA8] text-comic-yellow border-2 border-comic-yellow rounded-full px-4 py-1.5 comic-shadow-black">
                   <span class="material-symbols-outlined text-label-lg text-comic-yellow" aria-hidden="true">auto_awesome</span>
                   <span data-design-text-token="label-sm" class="font-label text-label-sm font-bold uppercase tracking-wider text-comic-yellow">3D HAND CONTROL ENDLESS RUNNER</span>
                 </div>
 
-                <h1 class="font-display text-display-lg-mobile md:text-display-lg uppercase text-light-on-primary comic-title-outline tracking-tight leading-none">
-                  <span class="block text-light-on-primary">SIAP</span>
+                <h1 class="font-display text-display-lg-mobile md:text-[54px] uppercase comic-title-outline tracking-tight leading-[0.98]">
+                  <span class="block text-white">SIAP</span>
                   <span class="block text-comic-yellow italic">BERLARI?</span>
                 </h1>
 
-                <p class="font-body text-body-md text-light-on-primary bg-deep-navy border-2 border-arcade-black rounded-lg px-4 py-3 comic-shadow-black text-pretty max-w-xl">
-                  Kendalikan pelari 3D di Cyber City langsung dengan gerakan tanganmu! Miringkan telapak untuk berpindah jalur, acungkan jari untuk melompat, kepalkan tangan untuk seluncur, dan jawab kuis Mystery Box untuk menjadi pengguna digital yang bijak.
+                <p class="font-body text-body-md text-[#EAF1FF] leading-relaxed text-pretty max-w-md drop-shadow-[0_2px_2px_rgba(16,27,53,0.95)]">
+                  Jadilah pengendali permainan dengan gerakan tanganmu sendiri! Pindah jalur, melompat, slide, kumpulkan koin &amp; Mystery Box, dan jadilah pengguna digital yang bijak.
                 </p>
 
-                <div class="inline-flex items-center gap-2 bg-deep-navy text-light-on-primary border-2 border-comic-yellow rounded-full px-4 py-2 comic-shadow-black">
-                  <span class="material-symbols-outlined text-title-lg text-comic-yellow" aria-hidden="true">directions_run</span>
-                  <span class="font-label text-label-sm font-bold uppercase text-light-primary-container">PELARI DIPILIH:</span>
-                  <span id="selectedCharacterLabel" class="font-headline text-label-lg font-bold uppercase text-comic-yellow">ARKA</span>
+                <div class="inline-flex items-center gap-2.5 bg-[#24D8E8] text-deep-navy border-2 border-arcade-black rounded-xl px-4 py-2.5 comic-shadow-black">
+                  <span class="material-symbols-outlined text-title-lg text-deep-navy" aria-hidden="true">directions_run</span>
+                  <span class="font-label text-label-sm font-extrabold uppercase tracking-wide text-deep-navy">PELARI DIPILIH:</span>
+                  <span id="selectedCharacterLabel" class="font-headline text-label-lg font-extrabold uppercase text-deep-navy">ARKA</span>
                 </div>
               </div>
 
-              <!-- Right Column: Character Showcase & Selector -->
-              <div class="lg:col-span-5 flex flex-col items-center justify-center gap-gutter-md">
-                <div class="relative flex items-center justify-center gap-3 w-full">
-                  <button id="prevCharBtn" type="button" aria-label="Karakter sebelumnya" class="w-10 h-10 rounded-full bg-light-surface text-deep-navy border-2 border-arcade-black comic-shadow-black comic-shadow-hover flex items-center justify-center shrink-0 transition-transform duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-electric-blue">
-                    <span class="material-symbols-outlined text-title-lg" aria-hidden="true">chevron_left</span>
-                  </button>
-
-                  <img id="charPreviewImg" src="/assets/arka.svg" alt="Ilustrasi penuh karakter Arka" class="h-64 md:h-72 w-auto object-contain drop-shadow-[4px_4px_0px_#151515] lg:-ml-4">
-
-                  <button id="nextCharBtn" type="button" aria-label="Karakter berikutnya" class="w-10 h-10 rounded-full bg-light-surface text-deep-navy border-2 border-arcade-black comic-shadow-black comic-shadow-hover flex items-center justify-center shrink-0 transition-transform duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-electric-blue">
-                    <span class="material-symbols-outlined text-title-lg" aria-hidden="true">chevron_right</span>
-                  </button>
+              <!-- Kolom Kanan: Ilustrasi Karakter + Info & Tombol Pill di Atas Panel Kuning -->
+              <div class="lg:col-span-7 relative flex flex-col sm:flex-row items-center justify-end">
+                <!-- Ilustrasi Karakter -->
+                <div class="relative z-20 flex items-center justify-center sm:-mr-6 md:-mr-8 mb-[-24px] sm:mb-0 shrink-0 pointer-events-none">
+                  <img id="charPreviewImg" src="/assets/arka.svg" alt="Ilustrasi penuh karakter Arka" class="h-64 sm:h-72 md:h-80 w-auto object-contain drop-shadow-[4px_4px_0px_#151515]">
                 </div>
 
-                <!-- Segmented Pill Toggle Switch -->
-                <div role="group" aria-label="Pilih karakter Arka atau Luna" class="bg-light-surface border-4 border-arcade-black rounded-full p-1 grid grid-cols-2 gap-1.5 w-full max-w-xs comic-shadow-black">
-                  <button type="button" data-char="male" aria-pressed="true" class="font-headline text-label-lg font-bold uppercase py-2 px-4 rounded-full border-2 border-arcade-black bg-comic-yellow text-on-comic-yellow comic-shadow transition-transform duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-electric-blue">
+                <!-- Konten Kartu Kanan (Transparan di Desktop karena menyatu dengan Panel Kuning Full-Height) -->
+                <div class="relative z-10 w-full sm:max-w-[350px] bg-comic-yellow lg:bg-transparent text-deep-navy rounded-[32px] lg:rounded-none p-6 sm:pl-10 sm:pr-4 sm:py-4 flex flex-col items-center text-center gap-3">
+                  <h2 id="charShowcaseName" class="font-display text-[42px] md:text-[48px] font-extrabold uppercase tracking-tight leading-none text-[#121212]">
                     ARKA
-                  </button>
-                  <button type="button" data-char="female" aria-pressed="false" class="font-headline text-label-lg font-bold uppercase py-2 px-4 rounded-full border-2 border-transparent bg-light-surface text-deep-navy transition-transform duration-state-change hover:bg-light-surface-variant focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-electric-blue">
-                    LUNA
-                  </button>
+                  </h2>
+
+                  <p id="charShowcaseDesc" class="font-body text-[15px] leading-snug text-[#1D2436] text-pretty">
+                    Pelari penuh semangat yang sigap berpindah jalur dan melompati jebakan informasi palsu di dunia maya.
+                  </p>
+
+                  <!-- Tombol Switch Pill Belah Dua ARKA | LUNA -->
+                  <div role="group" aria-label="Pilih karakter Arka atau Luna" class="mt-2 w-full max-w-[260px] grid grid-cols-2 rounded-full overflow-hidden border-2 border-[#25304B]/30 shadow-[inset_0_2px_4px_rgba(255,255,255,0.35),0_4px_10px_rgba(16,27,53,0.22)]">
+                    <button type="button" data-char="male" aria-pressed="true" class="py-3 px-4 font-headline text-[18px] font-extrabold uppercase tracking-wide transition-all duration-150 bg-[#3B4664] text-white shadow-[inset_0_3px_6px_rgba(255,255,255,0.22)] focus-visible:outline-none">
+                      ARKA
+                    </button>
+                    <button type="button" data-char="female" aria-pressed="false" class="py-3 px-4 font-headline text-[18px] font-extrabold uppercase tracking-wide transition-all duration-150 bg-[#BA849E] text-white/95 hover:brightness-105 shadow-[inset_0_3px_6px_rgba(255,255,255,0.28)] focus-visible:outline-none">
+                      LUNA
+                    </button>
+                  </div>
                 </div>
               </div>
-
             </div>
           </section>
 
@@ -499,17 +538,28 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
 (function () {
   var $ = function (id) { return document.getElementById(id); };
   var cam = $('startCamera'), man = $('startManual'), st = $('briefingStatus');
-  var labelEl = $('selectedCharacterLabel'), imgEl = $('charPreviewImg');
+var labelEl = $('selectedCharacterLabel'), imgEl = $('charPreviewImg');
+  var nameEl = $('charShowcaseName'), descEl = $('charShowcaseDesc');
   var btns = Array.prototype.slice.call(document.querySelectorAll('[data-char]'));
   var current = 'male';
   var stageEl = $('cameraStage'), trackingEl = $('trackingStatus'), videoEl = $('cameraVideo');
 
-  var ON = 'font-headline text-label-lg font-bold uppercase py-2 px-4 rounded-full border-2 border-arcade-black bg-comic-yellow text-on-comic-yellow comic-shadow transition-transform duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-electric-blue';
-  var OFF = 'font-headline text-label-lg font-bold uppercase py-2 px-4 rounded-full border-2 border-transparent bg-light-surface text-deep-navy transition-transform duration-state-change hover:bg-light-surface-variant focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-electric-blue';
+  var TAB_ON = 'py-3 px-4 font-headline text-[18px] font-extrabold uppercase tracking-wide transition-all duration-150 bg-[#3B4664] text-white shadow-[inset_0_3px_6px_rgba(255,255,255,0.22)] focus-visible:outline-none';
+  var TAB_OFF = 'py-3 px-4 font-headline text-[18px] font-extrabold uppercase tracking-wide transition-all duration-150 bg-[#BA849E] text-white/95 hover:brightness-105 shadow-[inset_0_3px_6px_rgba(255,255,255,0.28)] focus-visible:outline-none';
 
   var META = {
-    male: { name: 'ARKA', img: '/assets/arka.svg', alt: 'Ilustrasi penuh karakter Arka' },
-    female: { name: 'LUNA', img: '/assets/luna.svg', alt: 'Ilustrasi penuh karakter Luna' }
+    male: {
+      name: 'ARKA',
+      img: '/assets/arka.svg',
+      alt: 'Ilustrasi penuh karakter Arka',
+      desc: 'Pelari penuh semangat yang sigap berpindah jalur dan melompati jebakan informasi palsu di dunia maya.'
+    },
+    female: {
+      name: 'LUNA',
+      img: '/assets/luna.svg',
+      alt: 'Ilustrasi penuh karakter Luna',
+      desc: 'Pelari cerdas dan lincah yang teliti menyaring berita hoaks serta menjaga keamanan jejak digital.'
+    }
   };
 
   function norm(v) {
@@ -553,10 +603,12 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
     } catch (e) {}
 
     if (labelEl) labelEl.textContent = info.name;
+    if (nameEl) nameEl.textContent = info.name;
+    if (descEl) descEl.textContent = info.desc;
     if (imgEl) { imgEl.src = info.img; imgEl.alt = info.alt; }
     btns.forEach(function (btn) {
       var isSel = btn.getAttribute('data-char') === key;
-      btn.className = isSel ? ON : OFF;
+      btn.className = isSel ? TAB_ON : TAB_OFF;
       btn.setAttribute('aria-pressed', String(isSel));
     });
     if (emitEvent) window.dispatchEvent(new CustomEvent('cyber-character', { detail: key }));
@@ -634,6 +686,12 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         <div class="hand-cursor hidden" id="handCursor"><span></span><b>ANDA</b></div>
         <div class="hand-help" id="handHelp">KIRI ← · TENGAH · KANAN →<br><small>ANGKAT: LOMPAT · TURUNKAN: SLIDE</small></div>
 
+        <div class="intro-layer hidden" id="introLayer" aria-live="polite">
+          <i class="intro-bar top"></i><i class="intro-bar bottom"></i>
+          <div class="intro-caption" id="introCaption"></div>
+          <button id="introSkip" class="intro-skip" type="button">LEWATI ▶▶</button>
+        </div>
+        
         <div class="quiz-modal hidden" id="quizModal">
           <div class="quiz-box">
             <div class="quiz-top-progress" aria-hidden="true">
@@ -673,6 +731,17 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       <div class="rs-card">
         <div class="rs-strip"></div>
         <div class="rs-body">
+          <div id="resultCelebration" class="rs-celebration hidden" role="img" aria-label="Selamat! Game dan quiz selesai, semua Mystery Box tuntas">
+            <div class="rs-rays" aria-hidden="true"></div>
+            <div id="celebrationConfetti" class="rs-confetti" aria-hidden="true"></div>
+            <span class="rs-star rs-star-1" aria-hidden="true">★</span>
+            <span class="rs-star rs-star-2" aria-hidden="true">★</span>
+            <span class="rs-star rs-star-3" aria-hidden="true">★</span>
+            <span class="rs-star rs-star-4" aria-hidden="true">★</span>
+            <div class="rs-burst"><div class="rs-burst-in"></div><b>SELAMAT!</b></div>
+            <div class="rs-banner">GAME &amp; QUIZ SELESAI!</div>
+            <div id="celebrationPill" class="rs-pill">10 MYSTERY BOX TUNTAS!</div>
+          </div>
           <header class="rs-head">
             <span class="rs-badge">CYBER SMART RUN</span>
             <h1>PERMAINAN <span>SELESAI!</span></h1>
@@ -717,6 +786,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
     </section>
   </main>
 
+  <script src="/js/popup.js"></script>
   <script type="importmap">{"imports":{"three":"/vendor/three/three.module.js"}}</script>
   <script type="module" src="/js/game.js"></script>
 </body>

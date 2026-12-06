@@ -8,159 +8,159 @@ const dbFile = path.join(dataDir, 'cyber-smart.json');
 const questionBank = [
   {
     id: 101,
-    prompt: "Melihat teman melakukan sesuatu yang membuat kesal, muncul keinginan untuk menyindirnya melalui media sosial. Apa yang sebaiknya dilakukan?",
-    category: "Mengendalikan Emosi",
+    prompt: 'Melihat teman melakukan sesuatu yang membuat kesal, muncul keinginan untuk menyindirnya melalui media sosial. Apa yang sebaiknya dilakukan?',
+    category: 'Mengendalikan Emosi',
     options: [
-      "Membuat postingan sindiran agar teman tersebut mengetahui rasa kesal.",
-      "Menahan diri dan menyampaikan perasaan secara langsung dengan baik.",
-      "Mengunggah status sindiran agar teman-teman lain ikut mengetahui masalahnya."
+      'Membuat postingan sindiran agar teman tersebut mengetahui rasa kesal.',
+      'Menahan diri dan menyampaikan perasaan secara langsung dengan baik.',
+      'Mengunggah status sindiran agar teman-teman lain ikut mengetahui masalahnya.'
     ],
-    correct_option: "B",
-    explanation: "Menahan diri dan menyampaikan perasaan secara langsung dengan baik merupakan tindakan yang tepat. Membuat postingan sindiran di media sosial dapat memperkeruh masalah, menimbulkan kesalahpahaman, bahkan menyakiti perasaan orang lain. Jika ada sesuatu yang mengganggu, sebaiknya komunikasikan secara baik-baik tanpa melibatkan orang lain di media sosial.",
-    motivation: "Kendalikan emosi sebelum mengetik, karena satu unggahan bisa berdampak panjang."
+    correct_option: 'B',
+    explanation: 'Menahan diri dan menyampaikan perasaan secara langsung dengan baik merupakan tindakan yang tepat. Membuat postingan sindiran di media sosial dapat memperkeruh masalah, menimbulkan kesalahpahaman, bahkan menyakiti perasaan orang lain. Jika ada sesuatu yang mengganggu, sebaiknya komunikasikan secara baik-baik tanpa melibatkan orang lain di media sosial.',
+    motivation: 'Kendalikan emosi sebelum mengetik, karena satu unggahan bisa berdampak panjang.'
   },
   {
     id: 102,
-    prompt: "Kamu memiliki foto atau video teman yang memalukan. Kamu merasa konten tersebut lucu dan ingin mengunggahnya ke media sosial sebagai bahan lelucon. Apa yang sebaiknya kamu lakukan?",
-    category: "Privasi Teman",
+    prompt: 'Kamu memiliki foto atau video teman yang memalukan. Kamu merasa konten tersebut lucu dan ingin mengunggahnya ke media sosial sebagai bahan lelucon. Apa yang sebaiknya kamu lakukan?',
+    category: 'Privasi Teman',
     options: [
-      "Tetap mengunggah foto atau video tersebut karena hanya sekadar bercanda.",
-      "Mengunggahnya ke grup pertemanan saja agar tidak diketahui banyak orang.",
-      "Tidak mengunggahnya karena dapat mempermalukan teman dan melanggar privasinya."
+      'Tetap mengunggah foto atau video tersebut karena hanya sekadar bercanda.',
+      'Mengunggahnya ke grup pertemanan saja agar tidak diketahui banyak orang.',
+      'Tidak mengunggahnya karena dapat mempermalukan teman dan melanggar privasinya.'
     ],
-    correct_option: "C",
-    explanation: "Mengunggah foto atau video yang mempermalukan teman tanpa izin bukanlah bentuk candaan yang tepat. Meskipun tujuannya hanya bercanda, konten tersebut bisa membuat teman merasa malu, tersinggung, bahkan menjadi korban cyberbullying. Sebaiknya hargai privasi orang lain dengan meminta izin sebelum membagikan foto atau video mereka.",
-    motivation: "Menghargai privasi teman adalah tanda kedewasaan di ruang digital."
+    correct_option: 'C',
+    explanation: 'Mengunggah foto atau video yang mempermalukan teman tanpa izin bukanlah bentuk candaan yang tepat. Meskipun tujuannya hanya bercanda, konten tersebut bisa membuat teman merasa malu, tersinggung, bahkan menjadi korban cyberbullying. Sebaiknya hargai privasi orang lain dengan meminta izin sebelum membagikan foto atau video mereka.',
+    motivation: 'Menghargai privasi teman adalah tanda kedewasaan di ruang digital.'
   },
   {
     id: 103,
-    prompt: "Ketika kamu melihat unggahan teman yang pendapatnya berbeda dengan pendapatmu, kamu merasa tidak setuju dan ingin memberikan komentar. Apa yang sebaiknya kamu lakukan?",
-    category: "Etika Berkomentar",
+    prompt: 'Ketika kamu melihat unggahan teman yang pendapatnya berbeda dengan pendapatmu, kamu merasa tidak setuju dan ingin memberikan komentar. Apa yang sebaiknya kamu lakukan?',
+    category: 'Etika Berkomentar',
     options: [
-      "Menuliskan komentar kasar agar teman tersebut menyadari bahwa pendapatnya salah.",
-      "Menyampaikan ketidaksetujuan dengan bahasa yang sopan tanpa menghina atau merendahkan.",
-      "Mengajak teman lain untuk ikut berkomentar negatif agar pendapatmu didukung banyak orang."
+      'Menuliskan komentar kasar agar teman tersebut menyadari bahwa pendapatnya salah.',
+      'Menyampaikan ketidaksetujuan dengan bahasa yang sopan tanpa menghina atau merendahkan.',
+      'Mengajak teman lain untuk ikut berkomentar negatif agar pendapatmu didukung banyak orang.'
     ],
-    correct_option: "B",
-    explanation: "Menyampaikan pendapat dengan bahasa yang sopan merupakan bentuk etika dalam menggunakan media sosial. Setiap orang memiliki hak untuk menyampaikan pendapat, tetapi perbedaan pandangan sebaiknya disikapi dengan saling menghargai. Komentar kasar, hinaan, atau ajakan untuk menyerang seseorang dapat menimbulkan konflik dan termasuk perilaku yang tidak baik di ruang digital. Oleh karena itu, sebelum berkomentar, pikirkan terlebih dahulu apakah perkataan kita dapat menyakiti orang lain.",
-    motivation: "Berbeda pendapat itu wajar, tetap sopan agar diskusi tetap sehat."
+    correct_option: 'B',
+    explanation: 'Menyampaikan pendapat dengan bahasa yang sopan merupakan bentuk etika dalam menggunakan media sosial. Setiap orang memiliki hak untuk menyampaikan pendapat, tetapi perbedaan pandangan sebaiknya disikapi dengan saling menghargai. Komentar kasar, hinaan, atau ajakan untuk menyerang seseorang dapat menimbulkan konflik dan termasuk perilaku yang tidak baik di ruang digital. Oleh karena itu, sebelum berkomentar, pikirkan terlebih dahulu apakah perkataan kita dapat menyakiti orang lain.',
+    motivation: 'Berbeda pendapat itu wajar, tetap sopan agar diskusi tetap sehat.'
   },
   {
     id: 104,
-    prompt: "Kamu menerima pesan melalui Instagram dari akun yang mengaku sebagai pihak resmi sebuah aplikasi. Akun tersebut mengatakan bahwa kamu mendapatkan hadiah dan meminta kode OTP serta kata sandi untuk mencairkannya. Apa yang sebaiknya kamu lakukan?",
-    category: "Keamanan Data Pribadi",
+    prompt: 'Kamu menerima pesan melalui Instagram dari akun yang mengaku sebagai pihak resmi sebuah aplikasi. Akun tersebut mengatakan bahwa kamu mendapatkan hadiah dan meminta kode OTP serta kata sandi untuk mencairkannya. Apa yang sebaiknya kamu lakukan?',
+    category: 'Keamanan Data Pribadi',
     options: [
-      "Memberikan kode OTP dan kata sandi karena hadiah tersebut terlihat menarik.",
-      "Mengirimkan kode OTP saja karena kata sandi akun tidak perlu diberikan.",
-      "Tidak memberikan kode OTP maupun kata sandi dan memeriksa kebenaran informasi melalui saluran resmi aplikasi."
+      'Memberikan kode OTP dan kata sandi karena hadiah tersebut terlihat menarik.',
+      'Mengirimkan kode OTP saja karena kata sandi akun tidak perlu diberikan.',
+      'Tidak memberikan kode OTP maupun kata sandi dan memeriksa kebenaran informasi melalui saluran resmi aplikasi.'
     ],
-    correct_option: "C",
-    explanation: "Kode OTP dan kata sandi merupakan informasi pribadi yang harus dijaga kerahasiaannya. Memberikan informasi tersebut kepada orang lain dapat menyebabkan akun diambil alih atau disalahgunakan. Pesan yang menawarkan hadiah belum tentu benar dan bisa menjadi cara pelaku melakukan penipuan atau phishing. Oleh karena itu, jangan pernah membagikan kode OTP dan kata sandi, serta selalu periksa informasi melalui saluran resmi.",
-    motivation: "Jaga OTP dan kata sandi seperti menjaga kunci rumah sendiri."
+    correct_option: 'C',
+    explanation: 'Kode OTP dan kata sandi merupakan informasi pribadi yang harus dijaga kerahasiaannya. Memberikan informasi tersebut kepada orang lain dapat menyebabkan akun diambil alih atau disalahgunakan. Pesan yang menawarkan hadiah belum tentu benar dan bisa menjadi cara pelaku melakukan penipuan atau phishing. Oleh karena itu, jangan pernah membagikan kode OTP dan kata sandi, serta selalu periksa informasi melalui saluran resmi.',
+    motivation: 'Jaga OTP dan kata sandi seperti menjaga kunci rumah sendiri.'
   },
   {
     id: 105,
-    prompt: "Setelah selesai mengerjakan tugas, kamu merasa lelah dan ingin membuka media sosial \"sebentar saja\". Tanpa sadar, kamu sudah menghabiskan waktu berjam-jam dan tugas berikutnya menjadi tertunda. Apa yang sebaiknya kamu lakukan?",
-    category: "Manajemen Waktu",
+    prompt: 'Setelah selesai mengerjakan tugas, kamu merasa lelah dan ingin membuka media sosial "sebentar saja". Tanpa sadar, kamu sudah menghabiskan waktu berjam-jam dan tugas berikutnya menjadi tertunda. Apa yang sebaiknya kamu lakukan?',
+    category: 'Manajemen Waktu',
     options: [
-      "Terus menggulir media sosial karena sudah terlanjur menghabiskan banyak waktu.",
-      "Menetapkan batas waktu penggunaan media sosial dan menyalakan pengingat atau timer.",
-      "Menyalahkan aplikasi media sosial karena membuat waktu terbuang."
+      'Terus menggulir media sosial karena sudah terlanjur menghabiskan banyak waktu.',
+      'Menetapkan batas waktu penggunaan media sosial dan menyalakan pengingat atau timer.',
+      'Menyalahkan aplikasi media sosial karena membuat waktu terbuang.'
     ],
-    correct_option: "B",
-    explanation: "Menetapkan batas waktu dan menggunakan pengingat membantu mengontrol durasi bermain media sosial agar tidak mengganggu kewajiban utama. Mengatur waktu secara sadar membuat penggunaan media sosial tetap seimbang dengan belajar dan istirahat.",
-    motivation: "Kamu yang memegang kendali atas waktumu, bukan layar ponselmu."
+    correct_option: 'B',
+    explanation: 'Menetapkan batas waktu dan menggunakan pengingat membantu mengontrol durasi bermain media sosial agar tidak mengganggu kewajiban utama. Mengatur waktu secara sadar membuat penggunaan media sosial tetap seimbang dengan belajar dan istirahat.',
+    motivation: 'Kamu yang memegang kendali atas waktumu, bukan layar ponselmu.'
   },
   {
     id: 106,
-    prompt: "Kamu melihat kabar mengejutkan di media sosial tentang kejadian di sekolah yang belum jelas kebenarannya. Banyak teman langsung membagikan ulang kabar tersebut. Apa yang sebaiknya kamu lakukan?",
-    category: "Literasi Informasi & Hoaks",
+    prompt: 'Kamu melihat kabar mengejutkan di media sosial tentang kejadian di sekolah yang belum jelas kebenarannya. Banyak teman langsung membagikan ulang kabar tersebut. Apa yang sebaiknya kamu lakukan?',
+    category: 'Literasi Informasi & Hoaks',
     options: [
-      "Langsung membagikan ulang agar tidak ketinggalan informasi terbaru.",
-      "Memeriksa kebenaran informasi dari sumber terpercaya sebelum ikut menyebarkannya.",
-      "Ikut membuat spekulasi di kolom komentar agar semakin ramai."
+      'Langsung membagikan ulang agar tidak ketinggalan informasi terbaru.',
+      'Memeriksa kebenaran informasi dari sumber terpercaya sebelum ikut menyebarkannya.',
+      'Ikut membuat spekulasi di kolom komentar agar semakin ramai.'
     ],
-    correct_option: "B",
-    explanation: "Memverifikasi informasi sebelum membagikan sangat penting agar kita tidak ikut menyebarkan hoaks yang dapat meresahkan banyak orang. Pastikan kabar berasal dari sumber resmi atau dapat dipertanggungjawabkan.",
-    motivation: "Saring sebelum sharing agar ruang digital tetap jernih."
+    correct_option: 'B',
+    explanation: 'Memverifikasi informasi sebelum membagikan sangat penting agar kita tidak ikut menyebarkan hoaks yang dapat meresahkan banyak orang. Pastikan kabar berasal dari sumber resmi atau dapat dipertanggungjawabkan.',
+    motivation: 'Saring sebelum sharing agar ruang digital tetap jernih.'
   },
   {
     id: 107,
-    prompt: "Ada seorang teman sekelas yang sering diejek atau dijadikan bahan candaan buruk di grup chat hingga ia jarang berbicara. Apa yang sebaiknya kamu lakukan?",
-    category: "Empati & Anti-Bullying",
+    prompt: 'Ada seorang teman sekelas yang sering diejek atau dijadikan bahan candaan buruk di grup chat hingga ia jarang berbicara. Apa yang sebaiknya kamu lakukan?',
+    category: 'Empati & Anti-Bullying',
     options: [
-      "Ikut menertawakan agar dianggap kompak oleh anggota grup.",
-      "Diam saja karena merasa bukan urusan pribadi.",
-      "Menegur dengan baik agar ejekan dihentikan dan menanyakan kabar teman tersebut secara pribadi."
+      'Ikut menertawakan agar dianggap kompak oleh anggota grup.',
+      'Diam saja karena merasa bukan urusan pribadi.',
+      'Menegur dengan baik agar ejekan dihentikan dan menanyakan kabar teman tersebut secara pribadi.'
     ],
-    correct_option: "C",
-    explanation: "Menunjukkan empati dan menolak perundungan di ruang digital membantu menciptakan lingkungan yang aman bagi semua orang. Dukungan kecil kepada teman yang terdampak dapat sangat berarti.",
-    motivation: "Satu sikap peduli bisa menghentikan luka yang tidak terlihat."
+    correct_option: 'C',
+    explanation: 'Menunjukkan empati dan menolak perundungan di ruang digital membantu menciptakan lingkungan yang aman bagi semua orang. Dukungan kecil kepada teman yang terdampak dapat sangat berarti.',
+    motivation: 'Satu sikap peduli bisa menghentikan luka yang tidak terlihat.'
   },
   {
     id: 108,
-    prompt: "Kamu ingin mengunggah foto kegiatan bersama teman-teman. Salah satu teman terlihat kurang nyaman dengan pose fotonya. Apa yang sebaiknya kamu lakukan?",
-    category: "Persetujuan & Privasi",
+    prompt: 'Kamu ingin mengunggah foto kegiatan bersama teman-teman. Salah satu teman terlihat kurang nyaman dengan pose fotonya. Apa yang sebaiknya kamu lakukan?',
+    category: 'Persetujuan & Privasi',
     options: [
-      "Tetap mengunggahnya karena mayoritas teman setuju.",
-      "Menanyakan persetujuannya terlebih dahulu atau memilih foto lain yang semua merasa nyaman.",
-      "Mengunggahnya lalu menandai namanya tanpa memberi tahu."
+      'Tetap mengunggahnya karena mayoritas teman setuju.',
+      'Menanyakan persetujuannya terlebih dahulu atau memilih foto lain yang semua merasa nyaman.',
+      'Mengunggahnya lalu menandai namanya tanpa memberi tahu.'
     ],
-    correct_option: "B",
-    explanation: "Persetujuan bersama penting dalam membagikan foto yang melibatkan orang lain. Menghargai kenyamanan teman menjaga hubungan pertemanan tetap saling percaya.",
-    motivation: "Kenyamanan bersama lebih penting daripada sekadar mengejar unggahan."
+    correct_option: 'B',
+    explanation: 'Persetujuan bersama penting dalam membagikan foto yang melibatkan orang lain. Menghargai kenyamanan teman menjaga hubungan pertemanan tetap saling percaya.',
+    motivation: 'Kenyamanan bersama lebih penting daripada sekadar mengejar unggahan.'
   },
   {
     id: 109,
-    prompt: "Akun media sosialmu tiba-tiba mengeluarkan notifikasi login dari perangkat yang tidak dikenal. Apa langkah pertama yang sebaiknya kamu lakukan?",
-    category: "Keamanan Akun",
+    prompt: 'Akun media sosialmu tiba-tiba mengeluarkan notifikasi login dari perangkat yang tidak dikenal. Apa langkah pertama yang sebaiknya kamu lakukan?',
+    category: 'Keamanan Akun',
     options: [
-      "Mengabaikannya selama akun masih bisa dibuka.",
-      "Segera mengganti kata sandi, mengaktifkan autentikasi dua faktor (2FA), dan memeriksa sesi aktif.",
-      "Menghapus aplikasi selamanya tanpa mengamankan akun."
+      'Mengabaikannya selama akun masih bisa dibuka.',
+      'Segera mengganti kata sandi, mengaktifkan autentikasi dua faktor (2FA), dan memeriksa sesi aktif.',
+      'Menghapus aplikasi selamanya tanpa mengamankan akun.'
     ],
-    correct_option: "B",
-    explanation: "Mengganti kata sandi dengan kombinasi kuat, mengaktifkan 2FA, dan mengakhiri sesi mencurigakan adalah langkah cepat untuk mengamankan akun dari peretasan.",
-    motivation: "Bertindak cepat mengamankan akun menyelamatkan data dan reputasimu."
+    correct_option: 'B',
+    explanation: 'Mengganti kata sandi dengan kombinasi kuat, mengaktifkan 2FA, dan mengakhiri sesi mencurigakan adalah langkah cepat untuk mengamankan akun dari peretasan.',
+    motivation: 'Bertindak cepat mengamankan akun menyelamatkan data dan reputasimu.'
   },
   {
     id: 110,
-    prompt: "Saat membandingkan kehidupan sehari-harimu dengan unggahan liburan atau pencapaian orang lain di media sosial, kamu merasa kurang percaya diri. Apa yang sebaiknya kamu lakukan?",
-    category: "Kesehatan Mental Digital",
+    prompt: 'Saat membandingkan kehidupan sehari-harimu dengan unggahan liburan atau pencapaian orang lain di media sosial, kamu merasa kurang percaya diri. Apa yang sebaiknya kamu lakukan?',
+    category: 'Kesehatan Mental Digital',
     options: [
-      "Membandingkan diri terus-menerus agar merasa tertekan.",
-      "Mengingat bahwa media sosial sering menampilkan sisi terbaik yang dikurasi, lalu fokus pada proses dan kesehatan dirimu sendiri.",
-      "Membalas dengan unggahan berlebihan agar terlihat lebih hebat."
+      'Membandingkan diri terus-menerus agar merasa tertekan.',
+      'Mengingat bahwa media sosial sering menampilkan sisi terbaik yang dikurasi, lalu fokus pada proses dan kesehatan dirimu sendiri.',
+      'Membalas dengan unggahan berlebihan agar terlihat lebih hebat.'
     ],
-    correct_option: "B",
-    explanation: "Unggahan di media sosial tidak selalu menggambarkan kenyataan utuh seseorang. Menjaga kesehatan mental berarti fokus pada perkembangan diri sendiri dan mengambil jeda saat diperlukan.",
-    motivation: "Nilai dirimu tidak ditentukan oleh sorotan layar orang lain."
+    correct_option: 'B',
+    explanation: 'Unggahan di media sosial tidak selalu menggambarkan kenyataan utuh seseorang. Menjaga kesehatan mental berarti fokus pada perkembangan diri sendiri dan mengambil jeda saat diperlukan.',
+    motivation: 'Nilai dirimu tidak ditentukan oleh sorotan layar orang lain.'
   },
   {
     id: 111,
-    prompt: "Kamu menemukan tautan unduhan aplikasi atau file gratis yang menjanjikan fitur premium di kolom komentar video. Apa yang sebaiknya kamu lakukan?",
-    category: "Keamanan Digital",
+    prompt: 'Kamu menemukan tautan unduhan aplikasi atau file gratis yang menjanjikan fitur premium di kolom komentar video. Apa yang sebaiknya kamu lakukan?',
+    category: 'Keamanan Digital',
     options: [
-      "Langsung mengunduh dan menjalankannya di perangkat utama.",
-      "Menghindari tautan tidak resmi yang berisiko mengandung malware atau pencurian data.",
-      "Membagikannya ke banyak teman untuk dicoba bersama."
+      'Langsung mengunduh dan menjalankannya di perangkat utama.',
+      'Menghindari tautan tidak resmi yang berisiko mengandung malware atau pencurian data.',
+      'Membagikannya ke banyak teman untuk dicoba bersama.'
     ],
-    correct_option: "B",
-    explanation: "Tautan atau file dari sumber tidak resmi sering dimanfaatkan untuk menyebarkan program berbahaya atau mencuri informasi pribadi. Gunakan toko aplikasi atau situs resmi.",
-    motivation: "Waspada pada yang serba instan agar perangkat dan datamu tetap aman."
+    correct_option: 'B',
+    explanation: 'Tautan atau file dari sumber tidak resmi sering dimanfaatkan untuk menyebarkan program berbahaya atau mencuri informasi pribadi. Gunakan toko aplikasi atau situs resmi.',
+    motivation: 'Waspada pada yang serba instan agar perangkat dan datamu tetap aman.'
   },
   {
     id: 112,
-    prompt: "Ketika terjadi diskusi panas di kolom komentar sebuah isu, emosi mulai terpancing dan ingin membalas dengan sarkasme. Apa yang sebaiknya kamu lakukan?",
-    category: "Regulasi Diri",
+    prompt: 'Ketika terjadi diskusi panas di kolom komentar sebuah isu, emosi mulai terpancing dan ingin membalas dengan sarkasme. Apa yang sebaiknya kamu lakukan?',
+    category: 'Regulasi Diri',
     options: [
-      "Mengetik balasan panjang saat sedang emosi.",
-      "Menarik napas sejenak, menutup komentar, atau menunda menanggapi sampai emosi mereda.",
-      "Menantang debat terbuka agar terlihat menang."
+      'Mengetik balasan panjang saat sedang emosi.',
+      'Menarik napas sejenak, menutup komentar, atau menunda menanggapi sampai emosi mereda.',
+      'Menantang debat terbuka agar terlihat menang.'
     ],
-    correct_option: "B",
-    explanation: "Memberi jeda saat emosi memuncak mencegah ucapan impulsif yang bisa memperburuk keadaan. Menenangkan diri terlebih dahulu membuat respons lebih bijak.",
-    motivation: "Jeda sejenak sering kali menyelamatkan banyak hal."
+    correct_option: 'B',
+    explanation: 'Memberi jeda saat emosi memuncak mencegah ucapan impulsif yang bisa memperburuk keadaan. Menenangkan diri terlebih dahulu membuat respons lebih bijak.',
+    motivation: 'Jeda sejenak sering kali menyelamatkan banyak hal.'
   }
 ];
 
@@ -171,8 +171,12 @@ let store = null;
 
 function formatLocalTimestamp() {
   const now = new Date();
-  const pad = n => String(n).padStart(2, '0');
+  const pad = (n) => String(n).padStart(2, '0');
   return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())} ${pad(now.getHours())}:${pad(now.getMinutes())}:${pad(now.getSeconds())}`;
+}
+
+function cleanIndicatorValue(value) {
+  return String(value ?? 'Umum').trim().slice(0, 120) || 'Umum';
 }
 
 function normalizeQuestion(row) {
@@ -197,6 +201,29 @@ function normalizeQuestion(row) {
   };
 }
 
+function createPgPool(connectionString) {
+  const trimmed = connectionString.trim();
+  const isLocal = /localhost|127\.0\.0\.1/i.test(trimmed);
+  const sslModeMatch = trimmed.match(/[?&]sslmode=([^&]+)/i);
+  const sslMode = sslModeMatch ? decodeURIComponent(sslModeMatch[1]).toLowerCase() : '';
+
+  let sslConfig = false;
+  if (!isLocal) {
+    if (sslMode === 'disable') {
+      sslConfig = false;
+    } else if (sslMode === 'no-verify') {
+      sslConfig = { rejectUnauthorized: false };
+    } else {
+      sslConfig = { rejectUnauthorized: true };
+    }
+  }
+
+  return new Pool({
+    connectionString: trimmed,
+    ssl: sslConfig
+  });
+}
+
 function loadJsonStore() {
   if (!fs.existsSync(dataDir)) fs.mkdirSync(dataDir, { recursive: true });
   if (!fs.existsSync(dbFile)) {
@@ -211,6 +238,7 @@ function loadJsonStore() {
     fs.writeFileSync(dbFile, JSON.stringify(initial, null, 2), 'utf8');
     return initial;
   }
+
   const raw = JSON.parse(fs.readFileSync(dbFile, 'utf8'));
   return {
     questions: Array.isArray(raw.questions) && raw.questions.length ? raw.questions : questionBank,
@@ -229,10 +257,7 @@ function saveJsonStore() {
 
 async function init() {
   if (usePostgres) {
-    pool = new Pool({
-      connectionString: process.env.DATABASE_URL,
-      ssl: { rejectUnauthorized: false }
-    });
+    pool = createPgPool(process.env.DATABASE_URL);
 
     await pool.query(`
       CREATE TABLE IF NOT EXISTS questions (
@@ -311,7 +336,7 @@ async function getQuestionsByIds(ids) {
     return rows.map(normalizeQuestion);
   }
   const idSet = new Set(ids.map(Number));
-  return store.questions.filter(q => idSet.has(Number(q.id))).map(normalizeQuestion);
+  return store.questions.filter((q) => idSet.has(Number(q.id))).map(normalizeQuestion);
 }
 
 async function createSubmission({
@@ -431,7 +456,7 @@ async function listSubmissions() {
 
   return [...store.submissions]
     .sort((a, b) => b.id - a.id)
-    .map(s => ({
+    .map((s) => ({
       id: s.id,
       studentName: s.student_name,
       school: s.school,
@@ -487,7 +512,7 @@ async function getSubmissionById(id) {
       [id]
     );
 
-    const answers = ansRes.rows.map(row => {
+    const answers = ansRes.rows.map((row) => {
       const norm = normalizeQuestion(row);
       return {
         prompt: row.prompt,
@@ -504,14 +529,14 @@ async function getSubmissionById(id) {
     return { ...sub, answers };
   }
 
-  const sub = store.submissions.find(item => Number(item.id) === Number(id));
+  const sub = store.submissions.find((item) => Number(item.id) === Number(id));
   if (!sub) return null;
 
   const ansList = store.answers
-    .filter(a => Number(a.submission_id) === Number(id))
+    .filter((a) => Number(a.submission_id) === Number(id))
     .sort((a, b) => a.id - b.id)
-    .map(a => {
-      const q = store.questions.find(item => Number(item.id) === Number(a.question_id)) || {};
+    .map((a) => {
+      const q = store.questions.find((item) => Number(item.id) === Number(a.question_id)) || {};
       const normQ = normalizeQuestion(q);
       return {
         prompt: q.prompt || '',
@@ -544,11 +569,165 @@ async function getSubmissionById(id) {
   };
 }
 
+async function deleteSubmissions(ids) {
+  const list = [...new Set((Array.isArray(ids) ? ids : []).map(Number).filter(Number.isInteger))];
+  if (!list.length) return 0;
+
+  if (usePostgres) {
+    const res = await pool.query(
+      `WITH del_answers AS (
+         DELETE FROM answers WHERE submission_id = ANY($1::int[])
+       )
+       DELETE FROM submissions WHERE id = ANY($1::int[])`,
+      [list]
+    );
+    return res.rowCount;
+  }
+
+  const idSet = new Set(list);
+  const before = store.submissions.length;
+  store.submissions = store.submissions.filter((s) => !idSet.has(Number(s.id)));
+  store.answers = store.answers.filter((a) => !idSet.has(Number(a.submission_id)));
+  const deleted = before - store.submissions.length;
+  if (deleted) saveJsonStore();
+  return deleted;
+}
+
+async function getNextQuestionId() {
+  if (usePostgres) {
+    const { rows } = await pool.query('SELECT COALESCE(MAX(id), 100)::int + 1 AS next_id FROM questions');
+    return Number(rows[0]?.next_id || 101);
+  }
+  const maxId = store.questions.reduce((m, q) => Math.max(m, Number(q.id) || 0), 100);
+  return Math.max(store.nextQuestionId || 0, maxId + 1);
+}
+
+async function createQuestion({ category, prompt, options, correctOption, explanation, motivation }) {
+  const cleanCat = cleanIndicatorValue(category);
+  const cleanPrompt = String(prompt || '').trim();
+  const cleanOptions = Array.isArray(options) ? options.map((o) => String(o ?? '').trim()) : [];
+  const cleanCorrect = String(correctOption || '').trim().toUpperCase();
+  const cleanExplanation = String(explanation || '').trim();
+  const cleanMotivation = String(motivation || '').trim();
+
+  if (usePostgres) {
+    const nextId = await getNextQuestionId();
+    const { rows } = await pool.query(
+      `INSERT INTO questions (id, prompt, category, options_json, correct_option, explanation, motivation)
+       VALUES ($1, $2, $3, $4, $5, $6, $7)
+       RETURNING id, prompt, category, options_json, correct_option, explanation, motivation`,
+      [nextId, cleanPrompt, cleanCat, JSON.stringify(cleanOptions), cleanCorrect, cleanExplanation, cleanMotivation]
+    );
+    return normalizeQuestion(rows[0]);
+  }
+
+  const id = await getNextQuestionId();
+  store.nextQuestionId = id + 1;
+  const record = {
+    id,
+    prompt: cleanPrompt,
+    category: cleanCat,
+    options: cleanOptions,
+    correct_option: cleanCorrect,
+    explanation: cleanExplanation,
+    motivation: cleanMotivation
+  };
+  store.questions.push(record);
+  saveJsonStore();
+  return normalizeQuestion(record);
+}
+
+async function updateQuestion(id, { category, prompt, options, correctOption, explanation, motivation }) {
+  const numId = Number(id);
+  if (!Number.isInteger(numId) || numId <= 0) return null;
+
+  const cleanCat = cleanIndicatorValue(category);
+  const cleanPrompt = String(prompt || '').trim();
+  const cleanOptions = Array.isArray(options) ? options.map((o) => String(o ?? '').trim()) : [];
+  const cleanCorrect = String(correctOption || '').trim().toUpperCase();
+  const cleanExplanation = String(explanation || '').trim();
+  const cleanMotivation = String(motivation || '').trim();
+
+  if (usePostgres) {
+    const { rows } = await pool.query(
+      `UPDATE questions
+       SET prompt = $1,
+           category = $2,
+           options_json = $3,
+           correct_option = $4,
+           explanation = $5,
+           motivation = $6
+       WHERE id = $7
+       RETURNING id, prompt, category, options_json, correct_option, explanation, motivation`,
+      [cleanPrompt, cleanCat, JSON.stringify(cleanOptions), cleanCorrect, cleanExplanation, cleanMotivation, numId]
+    );
+    return rows.length ? normalizeQuestion(rows[0]) : null;
+  }
+
+  const idx = store.questions.findIndex((q) => Number(q.id) === numId);
+  if (idx === -1) return null;
+
+  store.questions[idx] = {
+    ...store.questions[idx],
+    id: numId,
+    prompt: cleanPrompt,
+    category: cleanCat,
+    options: cleanOptions,
+    correct_option: cleanCorrect,
+    explanation: cleanExplanation,
+    motivation: cleanMotivation
+  };
+  saveJsonStore();
+  return normalizeQuestion(store.questions[idx]);
+}
+
+async function deleteQuestion(id) {
+  const numId = Number(id);
+  if (!Number.isInteger(numId) || numId <= 0) return { status: 400, message: 'ID soal tidak valid.' };
+
+  if (usePostgres) {
+    try {
+      const res = await pool.query('DELETE FROM questions WHERE id = $1', [numId]);
+      if (!res.rowCount) return { status: 404, message: 'Soal tidak ditemukan.' };
+      return { status: 200, ok: true };
+    } catch (err) {
+      if (err && err.code === '23503') {
+        return {
+          status: 409,
+          message: 'Soal tidak bisa dihapus karena sudah dipakai pada jawaban siswa.'
+        };
+      }
+      throw err;
+    }
+  }
+
+  const usedInAnswers = store.answers.some((a) => Number(a.question_id) === numId);
+  if (usedInAnswers) {
+    return {
+      status: 409,
+      message: 'Soal tidak bisa dihapus karena sudah dipakai pada jawaban siswa.'
+    };
+  }
+
+  const before = store.questions.length;
+  store.questions = store.questions.filter((q) => Number(q.id) !== numId);
+  if (store.questions.length === before) {
+    return { status: 404, message: 'Soal tidak ditemukan.' };
+  }
+  saveJsonStore();
+  return { status: 200, ok: true };
+}
+
 module.exports = {
   init,
   getQuestions,
   getQuestionsByIds,
   createSubmission,
   listSubmissions,
-  getSubmissionById
+  getSubmissionById,
+  deleteSubmissions,
+  getNextQuestionId,
+  createQuestion,
+  updateQuestion,
+  deleteQuestion
 };

@@ -5,6 +5,7 @@ import { createCoins } from './entities/coin.js';
 import { createQuestionBoxes } from './entities/questionBox.js';
 import { createObstacles, createWaveDirector } from './entities/obstacles.js';
 import { createHud } from './ui/hud.js';
+import { createIntroSequence } from './intro/introSequence.js';
 import { createSpeedLines } from './ui/speedlines.js';
 import { createPlayer, loadSavedCharacter, saveCharacter } from './entities/player.js';
 import { createGestureRecognizer, extractLandmarks, POSE_LABEL } from './input/gesture.js';
@@ -13,6 +14,7 @@ let player, selectedCharacter = loadSavedCharacter();
 let coinSys, boxSys, obstSys, waves, hud;
 let speedLines;
 let gestures = null;
+let introSeq = null;
 
 window.addEventListener('cyber-character', (e) => {
   selectedCharacter = e.detail;
@@ -96,13 +98,16 @@ let roadGroup, sceneryGroup, objectGroup;
 let track, city;
 const WORLD_SPEED = 10.8;
 let worldSpeed = WORLD_SPEED;
-const TOTAL_TIME = 300;       // sama dengan remaining di resetGame()
-const RAMP_SECONDS = 210;     // detik sampai kesulitan maksimum
-const getDifficulty = () => Math.min(1, Math.max(0, (TOTAL_TIME - remaining) / RAMP_SECONDS));
-let coinGeometry, boxGeometry;
-
 let questionTex = null;
 let crashAt = -1e9;
+let coinGeometry, boxGeometry;
+
+const TOTAL_TIME = 300;       // sama dengan remaining di resetGame()
+const RAMP_SECONDS = 210;     // detik sampai kesulitan maksimum
+const MAX_MYSTERY_BOXES = 10; // target Mystery Box per permainan
+const getDifficulty = () => Math.min(1, Math.max(0, (TOTAL_TIME - remaining) / RAMP_SECONDS));
+// Target nyata: tidak lebih dari jumlah soal yang tersedia di bank soal
+const getBoxTarget = () => Math.min(MAX_MYSTERY_BOXES, questions.length || MAX_MYSTERY_BOXES);
 
 const cam = { x: 0, y: 5.2, lx: 0, ly: 1.1, fov: 57, roll: 0 };
 let cursorSX = null;
@@ -213,6 +218,11 @@ function sfx(name) {
     tone(660, 0.12, 'sine', 0.12, 0.06);
   } else if (name === 'select') {
     tone(520, 0.07, 'sine', 0.075);
+  } else if (name === 'win') {
+    [523, 659, 784, 1046, 784, 1046, 1318].forEach((f, i) =>
+      tone(f, 0.22, 'triangle', 0.2, i * 0.13)
+    );
+    tone(1568, 0.6, 'sine', 0.16, 0.95);
   }
 }
 
@@ -243,6 +253,77 @@ function stopBgm() {
     bgmTimer = null;
   }
 }
+
+// ===== Backsound MP3 (lapisan terpisah; tidak mengubah startBgm/stopBgm/tone/sfx) =====
+const BACKSOUND_SRC = '/audio/main-backsound.mp3';
+const BACKSOUND_VOLUME = 0.28;
+let backsound = null;
+let backsoundWanted = false; // true sejak playIntro() sampai finishGame()/stopCamera()
+let backsoundRetryAt = 0;
+
+function ensureBacksound() {
+  if (backsound) return backsound;
+  backsound = new Audio(BACKSOUND_SRC);
+  backsound.loop = true;
+  backsound.volume = BACKSOUND_VOLUME;
+  backsound.preload = 'auto';
+  backsound.addEventListener('error', () => console.warn('Backsound gagal dimuat:', BACKSOUND_SRC));
+  return backsound;
+}
+
+function backsoundShouldPlay() {
+  return backsoundWanted && soundEnabled && !paused && !quizOpen && !gameEnded && !document.hidden;
+}
+
+// Samakan status putar MP3 dengan state game (paused, quizOpen, soundEnabled, dll.)
+function syncBacksound() {
+  if (!backsoundWanted) return;
+  const a = ensureBacksound();
+  if (!backsoundShouldPlay()) {
+    if (!a.paused) a.pause(); // jeda saja, posisi lagu dipertahankan
+    return;
+  }
+  if (!a.paused) return;
+  const p = a.play();
+  if (p && p.catch) {
+    p.catch(() => {
+      // Autoplay diblokir: coba lagi pada interaksi pertama / countdown / loop
+      const unlock = () => {
+        document.removeEventListener('pointerdown', unlock, true);
+        document.removeEventListener('keydown', unlock, true);
+        document.removeEventListener('touchstart', unlock, true);
+        syncBacksound();
+      };
+      document.addEventListener('pointerdown', unlock, true);
+      document.addEventListener('keydown', unlock, true);
+      document.addEventListener('touchstart', unlock, true);
+    });
+  }
+}
+
+function startBacksound() {
+  backsoundWanted = true;
+  syncBacksound();
+}
+
+// Berhenti total: pause + kembali ke awal
+function stopBacksound() {
+  backsoundWanted = false;
+  if (backsound) {
+    backsound.pause();
+    backsound.currentTime = 0;
+  }
+}
+
+// Dipanggil dari loop(): coba ulang (maks. 1x/2 dtk) bila lagu masih terblokir
+function retryBacksound(now) {
+  if (!backsoundWanted || !backsound || !backsound.paused || !backsoundShouldPlay()) return;
+  if (now - backsoundRetryAt < 2000) return;
+  backsoundRetryAt = now;
+  syncBacksound();
+}
+
+document.addEventListener('visibilitychange', syncBacksound);
 
 function setStatus(text, ok = false) {
   const el = $('trackingStatus');
@@ -354,6 +435,7 @@ function init3D() {
   scene.add(coinSys.group, boxSys.group, obstSys.group);
 
   hud = createHud();
+  speedLines = createSpeedLines({ parent: stage, zIndex: 2 });
   coinGeometry = new THREE.TorusGeometry(0.36, 0.12, 10, 24);
   boxGeometry = new THREE.BoxGeometry(0.85, 0.85, 0.85);
 
@@ -458,21 +540,24 @@ async function startGame(useCamera) {
       console.info('Fullscreen tidak tersedia:', fsErr.message);
     }
 
-    await countdown();
+    await playIntro();
+    if (gameEnded) return;
+    await countdownWithIdleRender();
     running = true;
     lastTime = performance.now();
     animationId = requestAnimationFrame(loop);
     startBgm();
   } catch (err) {
     console.error(err);
-    alert(
-      'Belum bisa memulai permainan. ' +
-        err.message +
-        '\n\nPeriksa izin kamera dan koneksi internet. Kamu juga bisa mencoba mode manual.'
-    );
     stopCamera();
     $('startCamera').disabled = false;
     $('startManual').disabled = false;
+    showError(
+      'Belum bisa memulai permainan.' +
+        (err && err.name === 'Error' && err.message ? ' ' + err.message : '') +
+        '\n\nPeriksa izin kamera dan koneksi internet. Kamu juga bisa mencoba mode manual.',
+      { confirmText: 'Mengerti' }
+    );
   }
 }
 
@@ -514,6 +599,59 @@ function resetGame() {
   updateHud();
 }
 
+async function playIntro() {
+  initAudio();
+  startBacksound();
+  introSeq = createIntroSequence({
+    scene,
+    camera: gameCamera,
+    renderer,
+    player,
+    laneX,
+    stage,
+    layer: $('introLayer'),
+    skipBtn: $('introSkip'),
+    captionEl: $('introCaption'),
+    getName: () => (player.character === 'female' ? 'Luna' : 'Arka'),
+    shouldAbort: () => gameEnded,
+    onCue: (name) => {
+      if (name === 'bell') {
+        tone(880, 0.45, 'triangle', 0.2);
+        tone(660, 0.5, 'triangle', 0.2, 0.3);
+        tone(880, 0.45, 'triangle', 0.2, 0.6);
+      } else if (name === 'gate') {
+        tone(140, 0.5, 'sawtooth', 0.08);
+        tone(190, 0.4, 'square', 0.04, 0.15);
+      } else if (name === 'rush') {
+        sfx('jump');
+      }
+    },
+  });
+  try {
+    await introSeq.play();
+  } finally {
+    introSeq.dispose();
+    introSeq = null;
+    resetGame(); // pastikan timer, skor, rintangan, kamera, dan pemain bersih
+  }
+}
+
+async function countdownWithIdleRender() {
+  syncBacksound(); // fallback autoplay: coba lagi saat countdown
+  let alive = true;
+  const idle = (now) => {
+    if (!alive) return;
+    animate3D(now, 0.016);
+    requestAnimationFrame(idle);
+  };
+  requestAnimationFrame(idle);
+  try {
+    await countdown();
+  } finally {
+    alive = false;
+  }
+}
+
 async function countdown() {
   const el = $('countdownOverlay');
   el.classList.remove('hidden');
@@ -531,6 +669,7 @@ function updateHud() {
 
 function loop(now) {
   if (!running || paused || gameEnded) return;
+  retryBacksound(now);
   const dt = Math.min((now - lastTime) / 1000, 0.04);
   lastTime = now;
   remaining = Math.max(0, remaining - dt);
@@ -570,8 +709,12 @@ function pickFreeLane() {
 
 function spawnObject(diff = 0) {
   const roll = Math.random();
+  const needMoreBoxes = boxes + boxSys.pendingCount() < getBoxTarget() && questionDeck.length > 0;
+  // Selama box belum mencapai target dan belum ada box aktif di lintasan, prioritaskan spawn box
+  const boxChance = needMoreBoxes && boxSys.pendingCount() === 0 ? 0.5 : 0.17;
   const coinCut = 0.53 - 0.16 * diff;
-  if (roll < 0.17 && boxes + boxSys.pendingCount() < 10 && questionDeck.length) {
+
+  if (needMoreBoxes && roll < boxChance) {
     boxSys.spawn(pickFreeLane(), questionDeck.shift());
   } else if (roll < coinCut) {
     coinSys.spawnLine(pickFreeLane(), 3, 1.6);
@@ -638,6 +781,7 @@ function openQuestion(q) {
   quizOpen = true;
   paused = true;
   stopBgm();
+  syncBacksound(); // kuis terbuka -> jeda backsound
   cancelAnimationFrame(animationId);
 
   $('quizCategory').textContent = q.category || 'TANTANGAN DIGITAL';
@@ -740,11 +884,20 @@ function answerQuestion(option) {
     currentQuestion = null;
     quizOpen = false;
     $('quizModal').classList.add('hidden');
+
+    // Mystery Box target tercapai & kuis terakhir dijawab -> akhiri game
+    if (boxes >= getBoxTarget() && answers.length >= getBoxTarget()) {
+      endReason = 'MYSTERY_BOX_COMPLETE';
+      finishGame();
+      return;
+    }
+
     setStatus('JAWABAN TERSIMPAN · LANJUTKAN!', cameraActive);
     paused = false;
     lastTime = performance.now();
     animationId = requestAnimationFrame(loop);
     startBgm();
+    syncBacksound(); // lanjut main -> backsound lanjut
   };
 }
 
@@ -1188,6 +1341,7 @@ function toggleSound() {
   $('gameSoundToggle').textContent = soundEnabled ? '🔊' : '🔇';
   $('soundToggle').setAttribute('aria-pressed', String(soundEnabled));
   $('gameSoundToggle').setAttribute('aria-pressed', String(soundEnabled));
+  syncBacksound();
   if (soundEnabled) {
     initAudio();
     if (running && !paused) startBgm();
@@ -1203,6 +1357,7 @@ $('pauseBtn').addEventListener('click', () => {
   if (!running || gameEnded) return;
   paused = !paused;
   $('pauseBtn').textContent = paused ? '▶' : 'Ⅱ';
+  syncBacksound();
   if (paused) {
     cancelAnimationFrame(animationId);
     stopBgm();
@@ -1213,8 +1368,15 @@ $('pauseBtn').addEventListener('click', () => {
   }
 });
 
-$('endBtn').addEventListener('click', () => {
-  if (confirm('Akhiri permainan sekarang? Hasil yang sudah didapat tetap akan dihitung.')) {
+$('endBtn').addEventListener('click', async () => {
+  const ok = await showConfirm({
+    title: 'Akhiri Permainan?',
+    message: 'Hasil yang sudah kamu dapatkan tetap akan dihitung.',
+    confirmText: 'Ya, Akhiri',
+    cancelText: 'Lanjut Main',
+    danger: true,
+  });
+  if (ok) {
     endReason = 'DIHENTIKAN PEMAIN';
     finishGame();
   }
@@ -1224,6 +1386,7 @@ function stopCamera() {
   cameraActive = false;
   cancelAnimationFrame(handFrame);
   stopBgm();
+  stopBacksound();
   gestures?.reset();
   gestures = null;
   resetGesture(0);
@@ -1249,6 +1412,7 @@ function finishGame() {
   paused = true;
   cancelAnimationFrame(animationId);
   stopBgm();
+  stopBacksound();
   stopCamera();
   if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
   play.classList.remove('is-fullscreen');
@@ -1257,13 +1421,20 @@ function finishGame() {
 
   const correct = answers.filter((a) => a.isCorrect).length;
   const wrong = answers.length - correct;
-  $('resultGreeting').textContent = `Hebat, ${playerInfo.name}! ${
-    endReason === 'NYAWA HABIS'
-      ? 'Tiga nyawamu sudah habis.'
-      : endReason === 'DIHENTIKAN PEMAIN'
-        ? 'Permainan dihentikan.'
-        : 'Waktu permainan selama 5 menit sudah selesai.'
-  } Berikut hasil permainanmu.`;
+  const isComplete = endReason === 'MYSTERY_BOX_COMPLETE';
+  const target = getBoxTarget();
+  if (isComplete) {
+    $('resultGreeting').textContent = `Selamat, ${playerInfo.name}! Kamu telah menyelesaikan game ini dan menjawab pertanyaan quiz (${answers.length}/${target} Mystery Box)!`;
+  } else {
+    $('resultGreeting').textContent = `Hebat, ${playerInfo.name}! ${
+      endReason === 'NYAWA HABIS'
+        ? 'Tiga nyawamu sudah habis.'
+        : endReason === 'DIHENTIKAN PEMAIN'
+          ? 'Permainan dihentikan.'
+          : 'Waktu permainan selama 5 menit sudah selesai.'
+    } Berikut hasil permainanmu.`;
+  }
+  showCelebration(isComplete, target);
 
   $('finalCoins').textContent = coins;
   $('finalBoxes').textContent = boxes;
@@ -1271,6 +1442,37 @@ function finishGame() {
   $('finalWrong').textContent = wrong;
   $('finalScore').textContent = score;
   renderReview('all');
+}
+
+function showCelebration(on, target) {
+  const area = $('resultArea');
+  const box = $('resultCelebration');
+  area.classList.toggle('is-celebrating', on);
+  if (!box) return;
+  box.classList.toggle('hidden', !on);
+  if (!on) return;
+
+  const pill = $('celebrationPill');
+  if (pill) pill.textContent = `${target} MYSTERY BOX TUNTAS!`;
+
+  // Confetti komik (dibuat sekali)
+  const layer = $('celebrationConfetti');
+  if (layer && !layer.children.length) {
+    const colors = ['#FFD52A', '#24D8E8', '#1677FF', '#F04438', '#FFFFFF'];
+    for (let i = 0; i < 44; i++) {
+      const c = document.createElement('i');
+      c.style.left = `${Math.random() * 100}%`;
+      c.style.background = colors[i % colors.length];
+      c.style.animationDelay = `${(Math.random() * 2.4).toFixed(2)}s`;
+      c.style.animationDuration = `${(2.4 + Math.random() * 2).toFixed(2)}s`;
+      c.style.setProperty('--rot', `${Math.round(Math.random() * 720 - 360)}deg`);
+      c.style.setProperty('--drift', `${Math.round(Math.random() * 60 - 30)}px`);
+      if (i % 3 === 0) c.className = 'round';
+      layer.appendChild(c);
+    }
+  }
+  sfx('win');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 
 function renderReview(filter) {
@@ -1309,8 +1511,14 @@ document
 
 $('reflectionForm').addEventListener('submit', async (e) => {
   e.preventDefault();
-  if (answers.length === 0 && !confirm('Kamu belum mendapatkan Mystery Box. Tetap kirim hasil dan refleksi?')) {
-    return;
+  if (answers.length === 0) {
+    const ok = await showConfirm({
+      title: 'Belum Ada Mystery Box',
+      message: 'Kamu belum mendapatkan Mystery Box. Tetap kirim hasil dan refleksi?',
+      confirmText: 'Ya, Kirim',
+      cancelText: 'Batal',
+    });
+    if (!ok) return;
   }
   const btn = $('submitResult');
   btn.disabled = true;
@@ -1328,6 +1536,7 @@ $('reflectionForm').addEventListener('submit', async (e) => {
       correctCount: answers.filter((a) => a.isCorrect).length,
       wrongCount: answers.filter((a) => !a.isCorrect).length,
       durationSeconds: Math.max(0, Math.round(300 - remaining)),
+      endReason,
       answers: answers.map((a) => ({ questionId: a.questionId, selectedOption: a.selectedOption })),
       reflections: [
         $('reflection1').value.trim(),
@@ -1348,7 +1557,7 @@ $('reflectionForm').addEventListener('submit', async (e) => {
     $('thankYou').classList.remove('hidden');
     sessionStorage.removeItem('cyberSmartPlayer');
   } catch (err) {
-    alert(err.message);
+    showError(err.message, { confirmText: 'Coba Lagi' });
     btn.disabled = false;
     btn.textContent = 'KIRIM HASIL & REFLEKSI ✓';
   }
@@ -1361,6 +1570,8 @@ function disposeScene() {
   boxSys?.dispose();
   obstSys?.dispose();
   hud?.dispose();
+  speedLines?.dispose();
+  speedLines = null;
   player?.dispose();
   if (!scene) return;
   scene.traverse((o) => disposeObject(o));
@@ -1368,7 +1579,10 @@ function disposeScene() {
 }
 
 window.addEventListener('beforeunload', () => {
+  introSeq?.dispose();
   stopCamera();
+  introSeq?.dispose();
   disposeScene();
+  introSeq = null;
   if (renderer) renderer.dispose();
 });

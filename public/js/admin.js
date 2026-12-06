@@ -1,5 +1,8 @@
 const $ = (id) => document.getElementById(id);
 let submissions = [];
+let visibleRows = [];          // baris yang sedang tampil (hasil filter)
+const selected = new Set();    // id (string) baris yang dicentang
+let activeId = null;           // id baris yang sedang dibuka detailnya
 
 async function api(url, options = {}) {
   const r = await fetch(url, { headers: { 'Content-Type': 'application/json' }, ...options });
@@ -80,36 +83,122 @@ async function loadSubmissions() {
       ? Math.round(submissions.reduce((n, s) => n + s.score, 0) / submissions.length)
       : 0;
     $('totalCorrect').textContent = submissions.reduce((n, s) => n + s.correctCount, 0);
-    renderRows(submissions);
+    applyFilter();
   } catch (e) {
-    $('submissionRows').innerHTML = `<tr><td colspan="6">${esc(e.message)}</td></tr>`;
+    $('submissionRows').innerHTML = `<tr><td colspan="7">${esc(e.message)}</td></tr>`;
   }
 }
 
+function applyFilter() {
+  const q = $('searchInput').value.toLowerCase().trim();
+  renderRows(
+    q
+      ? submissions.filter((s) => [s.studentName, s.school, s.grade].join(' ').toLowerCase().includes(q))
+      : submissions
+  );
+}
+
 function renderRows(rows) {
+  visibleRows = rows;
+  // Seleksi hanya berlaku untuk data yang tampil (hindari menghapus data tersembunyi)
+  const visibleIds = new Set(rows.map((s) => String(s.id)));
+  [...selected].forEach((id) => { if (!visibleIds.has(id)) selected.delete(id); });
+
   const td = 'py-3.5 px-4 font-body text-body-md text-deep-navy';
   $('submissionRows').innerHTML = rows.length
     ? rows
       .map(
         (s) =>
-          `<tr data-player-row class="hover:bg-light-primary-container/40 transition-colors duration-state-change"><td class="${td} font-bold">${esc(s.studentName)}</td><td class="${td}">${esc([s.school, s.grade].filter(Boolean).join(' · ') || '-')}</td><td class="${td} tabular-nums font-bold">${s.score}</td><td class="${td} tabular-nums">${s.coins}</td><td class="${td} tabular-nums">${s.collected}</td><td class="${td} text-right"><button data-id="${s.id}" type="button" class="inline-flex items-center bg-comic-yellow text-on-comic-yellow font-label text-label-sm uppercase border-2 border-deep-navy rounded-md px-3.5 py-1.5 comic-shadow comic-shadow-hover transition-transform duration-state-change">DETAIL</button></td></tr>`
+          `<tr data-player-row data-row-id="${s.id}" class="student-row transition-colors duration-state-change"><td class="${td} font-bold">${esc(s.studentName)}</td><td class="${td}">${esc([s.school, s.grade].filter(Boolean).join(' · ') || '-')}</td><td class="${td} tabular-nums font-bold">${s.score}</td><td class="${td} tabular-nums">${s.coins}</td><td class="${td} tabular-nums">${s.collected}</td><td class="${td} text-right"><button data-id="${s.id}" type="button" class="inline-flex items-center bg-comic-yellow text-on-comic-yellow font-label text-label-sm uppercase border-2 border-deep-navy rounded-md px-3.5 py-1.5 comic-shadow comic-shadow-hover transition-transform duration-state-change">DETAIL</button></td><td class="${td} text-center w-14"><label class="row-check"><input type="checkbox" class="row-check__input" data-select="${s.id}" aria-label="Pilih ${esc(s.studentName)}"><span class="row-check__box" aria-hidden="true"></span></label></td></tr>`
       )
       .join('')
-    : '<tr><td colspan="6" class="py-gutter-xl px-gutter-md text-center"><img src="/assets/dashboard-empty.svg" alt="" class="mx-auto w-full max-w-xs mb-gutter-sm"><p class="font-headline text-title-lg text-deep-navy">Belum ada hasil permainan.</p><p class="font-body text-body-md text-light-on-surface-variant">Hasil skor, koin, dan refleksi siswa akan muncul di sini setelah permainan selesai.</p></td></tr>';
+    : '<tr><td colspan="7" class="py-gutter-xl px-gutter-md text-center"><img src="/assets/dashboard-empty.svg" alt="" class="mx-auto w-full max-w-xs mb-gutter-sm"><p class="font-headline text-title-lg text-deep-navy">Belum ada hasil permainan.</p><p class="font-body text-body-md text-light-on-surface-variant">Hasil skor, koin, dan refleksi siswa akan muncul di sini setelah permainan selesai.</p></td></tr>';
 
-  document.querySelectorAll('[data-id]').forEach((b) =>
-    b.addEventListener('click', () => showDetail(b.dataset.id))
-  );
+  syncSelectionUI();
 }
 
-$('searchInput').addEventListener('input', (e) => {
-  const q = e.target.value.toLowerCase();
-  renderRows(
-    submissions.filter((s) => [s.studentName, s.school, s.grade].join(' ').toLowerCase().includes(q))
-  );
+// Sinkronkan centang baris, header "pilih semua", tombol Hapus, dan warna baris
+function syncSelectionUI() {
+  const total = visibleRows.length;
+  const count = visibleRows.filter((s) => selected.has(String(s.id))).length;
+  const all = $('selectAll');
+  if (all) {
+    all.disabled = total === 0;
+    all.checked = total > 0 && count === total;
+    all.indeterminate = count > 0 && count < total;
+  }
+  $('selectedCount').textContent = selected.size;
+  $('deleteSelectedBtn').classList.toggle('hidden', selected.size === 0);
+  document.querySelectorAll('#submissionRows tr[data-row-id]').forEach((tr) => {
+    const id = tr.dataset.rowId;
+    const on = selected.has(id);
+    tr.classList.toggle('is-selected', on);
+    tr.classList.toggle('is-active', id === activeId);
+    const cb = tr.querySelector('input[data-select]');
+    if (cb) cb.checked = on;
+  });
+}
+
+// Delegasi event: centang tidak memicu klik baris
+$('submissionRows').addEventListener('change', (e) => {
+  const cb = e.target.closest('input[data-select]');
+  if (!cb) return;
+  if (cb.checked) selected.add(String(cb.dataset.select));
+  else selected.delete(String(cb.dataset.select));
+  syncSelectionUI();
 });
 
+$('submissionRows').addEventListener('click', (e) => {
+  if (e.target.closest('.row-check')) return; // klik pada centang: jangan buka detail
+  const row = e.target.closest('tr[data-row-id]');
+  if (row) showDetail(row.dataset.rowId);
+});
+
+$('selectAll').addEventListener('change', (e) => {
+  visibleRows.forEach((s) => {
+    if (e.target.checked) selected.add(String(s.id));
+    else selected.delete(String(s.id));
+  });
+  syncSelectionUI();
+});
+
+$('deleteSelectedBtn').addEventListener('click', async () => {
+  const ids = [...selected];
+  if (!ids.length) return;
+  const n = ids.length;
+  try {
+    const ok = await showConfirm({
+      title: n === 1 ? 'Hapus Data Siswa?' : `Hapus ${n} Data Siswa?`,
+      message:
+        (n === 1 ? 'Data siswa terpilih' : `${n} data siswa terpilih`) +
+        ' akan dihapus permanen, termasuk jawaban dan refleksinya. Tindakan ini tidak bisa dibatalkan.',
+      confirmText: 'Ya, Hapus',
+      cancelText: 'Batal',
+      danger: true,
+      onConfirm: () =>
+        api('/api/admin/submissions', {
+          method: 'DELETE',
+          body: JSON.stringify({ ids: ids.map((i) => (Number.isFinite(+i) ? +i : i)) }),
+        }),
+    });
+    if (!ok) return;
+    if (activeId && ids.includes(activeId)) {
+      $('detailPanel').classList.add('hidden');
+      activeId = null;
+    }
+    selected.clear();
+    await loadSubmissions();
+    showSuccess(n === 1 ? 'Data siswa berhasil dihapus.' : `${n} data siswa berhasil dihapus.`);
+  } catch (err) {
+    showError(err.message || 'Data belum bisa dihapus. Silakan coba lagi.', { confirmText: 'Mengerti' });
+  }
+});
+
+$('searchInput').addEventListener('input', applyFilter);
+
 async function showDetail(id) {
+  activeId = String(id);
+  syncSelectionUI();
   try {
     const d = await api(`/api/admin/submissions/${id}`);
     $('detailName').textContent = d.studentName;
@@ -133,11 +222,17 @@ async function showDetail(id) {
     $('detailPanel').classList.remove('hidden');
     $('detailPanel').scrollIntoView({ behavior: 'smooth' });
   } catch (e) {
-    alert(e.message);
+    activeId = null;
+    syncSelectionUI();
+    showError(e.message);
   }
 }
 
-$('closeDetail').addEventListener('click', () => $('detailPanel').classList.add('hidden'));
+$('closeDetail').addEventListener('click', () => {
+  $('detailPanel').classList.add('hidden');
+  activeId = null;
+  syncSelectionUI();
+});
 
 $('logoutBtn').addEventListener('click', async () => {
   try {
@@ -145,6 +240,8 @@ $('logoutBtn').addEventListener('click', async () => {
   } finally {
     $('dashboard').classList.add('hidden');
     $('detailPanel').classList.add('hidden');
+    selected.clear();
+    activeId = null;
     resetLoginForm();
     $('loginPanel').classList.remove('hidden');
   }

@@ -12,3 +12,29 @@
 .dash-heading p:not(.eyebrow),.detail-head p:not(.eyebrow){margin:0 0 6px}
 .answer-item h3{font-weight:800}
 .answer-item small,.reflection-results h3{display:block}
+
+/* ===== Seleksi & status baris tabel siswa ===== */
+.student-row{cursor:pointer;background:transparent}
+.student-row:hover{background:rgba(36,216,232,.20)}                                   /* hover: cyan lembut */
+.student-row.is-active{background:rgba(22,119,255,.18);box-shadow:inset 6px 0 0 #1677FF} /* aktif/diklik: biru + garis kiri */
+.student-row.is-selected{background:rgba(255,213,42,.34);box-shadow:inset 6px 0 0 #FFD52A} /* dicentang: kuning */
+.student-row.is-selected:hover{background:rgba(255,213,42,.48)}
+.student-row.is-selected.is-active{background:rgba(255,213,42,.34);box-shadow:inset 6px 0 0 #1677FF,inset 0 0 0 2px #1677FF}
+
+.row-check{position:relative;display:inline-flex;width:24px;height:24px;cursor:pointer;flex:none}
+.row-check__input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+.row-check__input:disabled{cursor:not-allowed}
+.row-check__box{display:grid;place-items:center;width:24px;height:24px;border:3px solid #101B35;border-radius:50%;background:#FFF8E8;box-shadow:2px 2px 0 #101B35;transition:background-color .12s,transform .12s}
+.row-check__box::after{content:"";width:6px;height:11px;margin-top:-2px;border:solid #101B35;border-width:0 3px 3px 0;transform:rotate(45deg) scale(0);transition:transform .12s}
+.row-check__input:checked+.row-check__box{background:#FFD52A}
+.row-check__input:checked+.row-check__box::after{transform:rotate(45deg) scale(1)}
+.row-check__input:indeterminate+.row-check__box{background:#24D8E8}
+.row-check__input:indeterminate+.row-check__box::after{width:10px;height:0;margin:0;border-width:3px 0 0 0;transform:none}
+.row-check__input:focus-visible+.row-check__box{outline:3px solid #1677FF;outline-offset:2px}
+.row-check__input:disabled+.row-check__box{opacity:.45}
+.row-check:hover .row-check__box{transform:translate(-1px,-1px)}
+.row-check--head .row-check__box{background:#101B35;border-color:#FFF8E8;box-shadow:2px 2px 0 #FFD52A}
+.row-check--head .row-check__input:checked+.row-check__box{background:#FFD52A}
+.row-check--head .row-check__input:indeterminate+.row-check__box{background:#24D8E8}
+.row-check--head .row-check__box::after{border-color:#101B35}
+@media (max-width:640px){.row-check,.row-check__box{width:28px;height:28px}}
