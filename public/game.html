@@ -673,11 +673,17 @@ var labelEl = $('selectedCharacterLabel'), imgEl = $('charPreviewImg');
         <div class="lane-guide hidden" id="laneGuide" aria-hidden="true"><i></i><i></i><i></i></div>
 
         <div class="hud">
-          <div title="Waktu"><span class="ico">⏱</span><b id="timer">05:00</b></div>
-          <div title="Skor"><span class="ico">⭐</span><b id="score">0</b></div>
-          <div title="Koin"><span class="ico">🪙</span><b id="coinCount">0</b></div>
-          <div title="Mystery Box"><span class="ico">🎁</span><b id="boxCount">0</b></div>
-          <div class="life-stat" title="Nyawa"><b id="lifeCount" aria-label="3 dari 3 nyawa tersisa">♥ ♥ ♥</b></div>
+          <div title="Waktu"><span class="ico"><img src="/assets/hud-timer.svg" alt="Ikon waktu"></span><b id="timer">05:00</b></div>
+          <div title="Skor"><span class="ico"><img src="/assets/hud-star.svg" alt="Ikon skor"></span><b id="score">0</b></div>
+          <div title="Koin"><span class="ico"><img src="/assets/hud-coin.svg" alt="Ikon koin"></span><b id="coinCount">0</b></div>
+          <div title="Mystery Box"><span class="ico"><img src="/assets/hud-question-box.svg" alt="Ikon Mystery Box"></span><b id="boxCount">0</b></div>
+          <div class="life-stat" title="Nyawa">
+            <b id="lifeCount" class="hud-hearts" aria-label="3 dari 3 nyawa tersisa">
+              <span class="hud-heart"><img src="/assets/hud-heart.svg" alt=""></span>
+              <span class="hud-heart"><img src="/assets/hud-heart.svg" alt=""></span>
+              <span class="hud-heart"><img src="/assets/hud-heart.svg" alt=""></span>
+            </b>
+          </div>
         </div>
 
         <div class="tracking-status" id="trackingStatus"><i></i> KAMERA BELUM AKTIF</div>

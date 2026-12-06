@@ -118,7 +118,7 @@
   <link rel="stylesheet" href="/css/popup.css">
   <style>
     html {
-      scroll-padding-top: 84px;
+      scroll-padding-top: 80px;
     }
 
     #beranda,
@@ -127,7 +127,7 @@
     #manfaat,
     #cara-bermain,
     #daftar {
-      scroll-margin-top: -27px;
+      scroll-margin-top: 4px;
     }
 
     .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
@@ -516,9 +516,9 @@
       </section>
 
       <!-- HOW TO PLAY SECTION -->
-      <section id="cara-bermain" class="py-12 md:py-16 bg-deep-navy text-light-on-primary border-b-4 border-deep-navy halftone-blue">
+      <section id="cara-bermain" class="py-10 md:py-14 bg-deep-navy text-light-on-primary border-b-4 border-deep-navy halftone-blue">
         <div class="max-w-7xl mx-auto px-gutter-md md:px-page-margin">
-          <div class="flex flex-col md:flex-row md:items-end justify-between gap-gutter-md mb-gutter-xl">
+          <div class="flex flex-col md:flex-row md:items-end justify-between gap-gutter-md mb-gutter-lg md:mb-gutter-xl">
             <div>
               <span class="inline-block bg-cyan-accent text-deep-navy border-2 border-deep-navy rounded-md px-3 py-1 font-label text-label-sm font-bold uppercase tracking-wider comic-shadow mb-gutter-sm">
                 LET THE GAME BEGIN
@@ -625,7 +625,7 @@
                 <!-- COMPONENT: input-field-text -->
                 <label data-component-id="input-field-text" data-component-type="input-field" data-component-variant="text" class="flex flex-col gap-1.5 w-full">
                   <span data-design-text-token="label-lg" class="font-label text-label-lg font-bold text-deep-navy">Nama pemain</span>
-                  <input id="playerName" name="playerName" maxlength="80" type="text" required placeholder="Masukkan nama lengkap" class="w-full bg-light-surface-variant text-deep-navy font-body text-body-md border-2 border-deep-navy rounded-md px-4 py-3 placeholder:text-light-on-surface-variant/60 focus:border-electric-blue focus:ring-2 focus:ring-comic-yellow focus:outline-none">
+                  <input id="playerName" name="playerName" minlength="2" maxlength="80" type="text" required placeholder="Masukkan nama lengkap" class="w-full bg-light-surface-variant text-deep-navy font-body text-body-md border-2 border-deep-navy rounded-md px-4 py-3 placeholder:text-light-on-surface-variant/60 focus:border-electric-blue focus:ring-2 focus:ring-comic-yellow focus:outline-none">
                 </label>
 
                 <!-- COMPONENT: input-field-text -->
@@ -705,6 +705,12 @@
         var isHidden = mobileMenu.classList.contains('hidden');
         mobileMenu.classList.toggle('hidden');
         menuBtn.setAttribute('aria-expanded', isHidden ? 'true' : 'false');
+      });
+      mobileMenu.querySelectorAll('a[href^="#"]').forEach(function (link) {
+        link.addEventListener('click', function () {
+          mobileMenu.classList.add('hidden');
+          menuBtn.setAttribute('aria-expanded', 'false');
+        });
       });
     }
   </script>

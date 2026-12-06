@@ -220,7 +220,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
 
           <!-- Editor Form -->
           <form id="editor-form" class="p-gutter-lg flex flex-col gap-gutter-md">
-            <input type="hidden" id="editor-id" value="1">
+            <input type="hidden" id="editor-id" value="">
 
             <!-- Indikator -->
             <div class="flex flex-col gap-1.5">
@@ -316,33 +316,6 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
 
   </div>
 
-  <script>
-    (function () {
-      var select = document.getElementById('editor-category');
-      if (!select) return;
-      var INDICATORS = [
-        'Berpikir kritis sebelum menyebarkan informasi',
-        'Tidak menyebarkan hoaks atau berita palsu',
-        'Menggunakan bahasa yang baik dan sopan dalam berkomentar',
-        'Menolak perundungan (cyberbullying) dan menghina',
-        'Menjaga privasi dan kehormatan orang lain',
-        'Menyadari dampak postingan terhadap orang lain',
-        'Menghindari dan menolak konten negatif',
-        'Menggunakan media sosial untuk tujuan positif',
-        'Mengatur waktu penggunaan media sosial secara bijak'
-      ];
-      function syncSelect() {
-        var val = String(select.value || '').trim();
-        if (!val) return;
-        var exact = INDICATORS.some(function (item) { return item === val; });
-        if (!exact) {
-          select.value = '';
-        }
-      }
-      select.addEventListener('change', syncSelect);
-      setTimeout(syncSelect, 0);
-    })();
-  </script>
   <script src="/js/popup.js"></script>
   <script src="/js/admin-quiz.js"></script>
 

@@ -204,24 +204,25 @@ function normalizeQuestion(row) {
 function createPgPool(connectionString) {
   const trimmed = connectionString.trim();
   const isLocal = /localhost|127\.0\.0\.1/i.test(trimmed);
-  const sslModeMatch = trimmed.match(/[?&]sslmode=([^&]+)/i);
-  const sslMode = sslModeMatch ? decodeURIComponent(sslModeMatch[1]).toLowerCase() : '';
+  const hasExplicitSslParam = /[?&](sslmode|ssl|sslrootcert|sslcert|sslkey)=/i.test(trimmed);
 
-  let sslConfig = false;
-  if (!isLocal) {
-    if (sslMode === 'disable') {
-      sslConfig = false;
-    } else if (sslMode === 'no-verify') {
-      sslConfig = { rejectUnauthorized: false };
-    } else {
-      sslConfig = { rejectUnauthorized: true };
-    }
+  const poolConfig = {
+    connectionString: trimmed,
+    max: 10,
+    idleTimeoutMillis: 30000,
+    connectionTimeoutMillis: 10000
+  };
+
+  // Jangan menimpa parameter SSL dari connectionString (mis. sslmode=verify-full / sslrootcert)
+  if (!hasExplicitSslParam && !isLocal) {
+    poolConfig.ssl = { rejectUnauthorized: true };
   }
 
-  return new Pool({
-    connectionString: trimmed,
-    ssl: sslConfig
+  const pgPool = new Pool(poolConfig);
+  pgPool.on('error', (err) => {
+    console.error('PostgreSQL pool error:', err.message);
   });
+  return pgPool;
 }
 
 function loadJsonStore() {
@@ -282,10 +283,13 @@ async function init() {
         correct_count INTEGER NOT NULL DEFAULT 0,
         wrong_count INTEGER NOT NULL DEFAULT 0,
         duration_seconds INTEGER NOT NULL DEFAULT 0,
+        end_reason TEXT NOT NULL DEFAULT '',
         reflection1 TEXT NOT NULL DEFAULT '',
         reflection2 TEXT NOT NULL DEFAULT '',
         reflection3 TEXT NOT NULL DEFAULT ''
       );
+
+      ALTER TABLE submissions ADD COLUMN IF NOT EXISTS end_reason TEXT NOT NULL DEFAULT '';
 
       CREATE TABLE IF NOT EXISTS answers (
         id SERIAL PRIMARY KEY,
@@ -349,10 +353,12 @@ async function createSubmission({
   correctCount,
   wrongCount,
   durationSeconds,
+  endReason = 'WAKTU HABIS',
   reflections,
   answerRows
 }) {
   const createdAt = formatLocalTimestamp();
+  const cleanEndReason = String(endReason || 'WAKTU HABIS').trim().slice(0, 60) || 'WAKTU HABIS';
 
   if (usePostgres) {
     const client = await pool.connect();
@@ -361,9 +367,9 @@ async function createSubmission({
       const subRes = await client.query(
         `INSERT INTO submissions (
           student_name, school, grade, score, collected, created_at,
-          coins, correct_count, wrong_count, duration_seconds,
+          coins, correct_count, wrong_count, duration_seconds, end_reason,
           reflection1, reflection2, reflection3
-        ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13)
+        ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14)
         RETURNING id`,
         [
           studentName,
@@ -376,6 +382,7 @@ async function createSubmission({
           correctCount,
           wrongCount,
           durationSeconds,
+          cleanEndReason,
           reflections[0],
           reflections[1],
           reflections[2]
@@ -414,6 +421,7 @@ async function createSubmission({
     correct_count: correctCount,
     wrong_count: wrongCount,
     duration_seconds: durationSeconds,
+    end_reason: cleanEndReason,
     reflection1: reflections[0],
     reflection2: reflections[1],
     reflection3: reflections[2]
@@ -447,6 +455,7 @@ async function listSubmissions() {
         coins,
         correct_count AS "correctCount",
         wrong_count AS "wrongCount",
+        end_reason AS "endReason",
         created_at AS "createdAt"
       FROM submissions
       ORDER BY id DESC
@@ -466,6 +475,7 @@ async function listSubmissions() {
       coins: s.coins,
       correctCount: s.correct_count,
       wrongCount: s.wrong_count,
+      endReason: s.end_reason || '',
       createdAt: s.created_at
     }));
 }
@@ -484,6 +494,7 @@ async function getSubmissionById(id) {
         correct_count AS "correctCount",
         wrong_count AS "wrongCount",
         duration_seconds AS "durationSeconds",
+        end_reason AS "endReason",
         created_at AS "createdAt",
         reflection1,
         reflection2,
@@ -561,6 +572,7 @@ async function getSubmissionById(id) {
     correctCount: sub.correct_count,
     wrongCount: sub.wrong_count,
     durationSeconds: sub.duration_seconds,
+    endReason: sub.end_reason || '',
     createdAt: sub.created_at,
     reflection1: sub.reflection1,
     reflection2: sub.reflection2,

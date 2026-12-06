@@ -109,7 +109,7 @@ function renderRows(rows) {
     ? rows
       .map(
         (s) =>
-          `<tr data-player-row data-row-id="${s.id}" class="student-row transition-colors duration-state-change"><td class="${td} font-bold">${esc(s.studentName)}</td><td class="${td}">${esc([s.school, s.grade].filter(Boolean).join(' · ') || '-')}</td><td class="${td} tabular-nums font-bold">${s.score}</td><td class="${td} tabular-nums">${s.coins}</td><td class="${td} tabular-nums">${s.collected}</td><td class="${td} text-right"><button data-id="${s.id}" type="button" class="inline-flex items-center bg-comic-yellow text-on-comic-yellow font-label text-label-sm uppercase border-2 border-deep-navy rounded-md px-3.5 py-1.5 comic-shadow comic-shadow-hover transition-transform duration-state-change">DETAIL</button></td><td class="${td} text-center w-14"><label class="row-check"><input type="checkbox" class="row-check__input" data-select="${s.id}" aria-label="Pilih ${esc(s.studentName)}"><span class="row-check__box" aria-hidden="true"></span></label></td></tr>`
+          `<tr data-player-row data-row-id="${s.id}" class="student-row transition-colors duration-state-change"><td class="${td} font-bold">${esc(s.studentName)}</td><td class="${td}">${esc([s.school, s.grade].filter(Boolean).join(' · ') || '-')}</td><td class="${td} tabular-nums font-bold">${s.score}</td><td class="${td} tabular-nums">${s.coins}</td><td class="${td} tabular-nums">${s.collected}</td><td class="py-3.5 pl-4 pr-3 font-body text-body-md text-deep-navy text-right"><button data-id="${s.id}" type="button" class="inline-flex items-center bg-comic-yellow text-on-comic-yellow font-label text-label-sm uppercase border-2 border-deep-navy rounded-md px-3.5 py-1.5 comic-shadow comic-shadow-hover transition-transform duration-state-change">DETAIL</button></td><td data-check-cell class="${td} text-center w-24"><label class="row-check"><input type="checkbox" class="row-check__input" data-select="${s.id}" aria-label="Pilih ${esc(s.studentName)}"><span class="row-check__box" aria-hidden="true"></span></label></td></tr>`
       )
       .join('')
     : '<tr><td colspan="7" class="py-gutter-xl px-gutter-md text-center"><img src="/assets/dashboard-empty.svg" alt="" class="mx-auto w-full max-w-xs mb-gutter-sm"><p class="font-headline text-title-lg text-deep-navy">Belum ada hasil permainan.</p><p class="font-body text-body-md text-light-on-surface-variant">Hasil skor, koin, dan refleksi siswa akan muncul di sini setelah permainan selesai.</p></td></tr>';
@@ -149,7 +149,7 @@ $('submissionRows').addEventListener('change', (e) => {
 });
 
 $('submissionRows').addEventListener('click', (e) => {
-  if (e.target.closest('.row-check')) return; // klik pada centang: jangan buka detail
+  if (e.target.closest('.row-check') || e.target.closest('[data-check-cell]')) return; // klik pada centang: jangan buka detail
   const row = e.target.closest('tr[data-row-id]');
   if (row) showDetail(row.dataset.rowId);
 });
@@ -202,12 +202,14 @@ async function showDetail(id) {
   try {
     const d = await api(`/api/admin/submissions/${id}`);
     $('detailName').textContent = d.studentName;
-    $('detailMeta').textContent = `${d.school || 'Sekolah tidak diisi'} · ${d.grade || 'Kelas tidak diisi'} · Skor ${d.score} · ${d.coins} koin · ${d.collected} box · Benar ${d.correctCount} · Salah ${d.wrongCount} · ${d.createdAt}`;
+    $('detailMeta').textContent = `${d.school || 'Sekolah tidak diisi'} · ${d.grade || 'Kelas tidak diisi'} · Skor ${d.score} · ${d.coins} koin · ${d.collected} box · Benar ${d.correctCount} · Salah ${d.wrongCount}${d.endReason ? ` · ${d.endReason}` : ''} · ${d.createdAt}`;
     $('detailAnswers').innerHTML = d.answers.length
       ? d.answers
         .map((a, i) => {
           const ok = a.isCorrect;
-          return `<article class="bg-light-surface-variant border-2 border-deep-navy border-l-8 ${ok ? 'border-l-electric-blue' : 'border-l-light-tertiary'} rounded-lg comic-shadow overflow-hidden"><div class="${ok ? 'bg-light-primary-container' : 'bg-light-secondary-container'} border-b-2 border-deep-navy p-gutter-md flex flex-col gap-1"><span class="self-start inline-flex items-center ${ok ? 'bg-light-primary text-light-on-primary' : 'bg-light-tertiary text-light-on-tertiary'} border-2 border-deep-navy rounded-md px-2 py-0.5 font-label text-label-sm uppercase">${ok ? '✓ BENAR' : '✕ SALAH'} · ${esc(a.category)}</span><h3 class="font-label text-body-md font-bold text-deep-navy text-pretty">${i + 1}. ${esc(a.prompt)}</h3></div><div class="p-gutter-md flex flex-col gap-2.5 font-body text-body-md text-deep-navy whitespace-pre-wrap"><p><b class="${ok ? 'text-light-primary' : 'text-light-tertiary'}">Jawaban siswa:</b> ${esc(a.selectedOption)}. ${esc(a.options[a.selectedOption.charCodeAt(0) - 65])}</p><p><b class="text-light-primary">Jawaban benar:</b> ${esc(a.correctOption)}. ${esc(a.options[a.correctOption.charCodeAt(0) - 65])}</p><p class="text-light-on-surface-variant"><b class="text-deep-navy">Pembahasan:</b> ${esc(a.explanation)}</p><p class="bg-light-surface border-2 border-deep-navy rounded-md p-gutter-sm"><b class="text-deep-navy">Pesan motivasi:</b> ${esc(a.motivation || '-')}</p></div></article>`;
+          const selText = a.options?.[a.selectedOption?.charCodeAt(0) - 65] ?? '-';
+          const corText = a.options?.[a.correctOption?.charCodeAt(0) - 65] ?? '-';
+          return `<article class="bg-light-surface-variant border-2 border-deep-navy border-l-8 ${ok ? 'border-l-electric-blue' : 'border-l-light-tertiary'} rounded-lg comic-shadow overflow-hidden"><div class="${ok ? 'bg-light-primary-container' : 'bg-light-secondary-container'} border-b-2 border-deep-navy p-gutter-md flex flex-col gap-1"><span class="self-start inline-flex items-center ${ok ? 'bg-light-primary text-light-on-primary' : 'bg-light-tertiary text-light-on-tertiary'} border-2 border-deep-navy rounded-md px-2 py-0.5 font-label text-label-sm uppercase">${ok ? '✓ BENAR' : '✕ SALAH'} · ${esc(a.category)}</span><h3 class="font-label text-body-md font-bold text-deep-navy text-pretty">${i + 1}. ${esc(a.prompt)}</h3></div><div class="p-gutter-md flex flex-col gap-2.5 font-body text-body-md text-deep-navy whitespace-pre-wrap"><p><b class="${ok ? 'text-light-primary' : 'text-light-tertiary'}">Jawaban siswa:</b> ${esc(a.selectedOption)}. ${esc(selText)}</p><p><b class="text-light-primary">Jawaban benar:</b> ${esc(a.correctOption)}. ${esc(corText)}</p><p class="text-light-on-surface-variant"><b class="text-deep-navy">Pembahasan:</b> ${esc(a.explanation)}</p><p class="bg-light-surface border-2 border-deep-navy rounded-md p-gutter-sm"><b class="text-deep-navy">Pesan motivasi:</b> ${esc(a.motivation || '-')}</p></div></article>`;
         })
         .join('')
       : '<p class="font-body text-body-md text-light-on-surface-variant">Siswa belum mendapatkan Mystery Box.</p>';

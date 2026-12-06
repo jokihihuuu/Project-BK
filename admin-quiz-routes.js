@@ -24,7 +24,7 @@ function validatePayload(body) {
     .toUpperCase();
   const prompt = String(b.prompt ?? '').trim();
   const explanation = String(b.explanation ?? '').trim();
-  const category = String(b.category ?? 'Umum').trim().slice(0, 60) || 'Umum';
+  const category = String(b.category ?? 'Umum').trim().slice(0, 120) || 'Umum';
   const motivation = String(b.motivation ?? '').trim();
 
   if (!prompt) {
@@ -64,6 +64,7 @@ module.exports = function createAdminQuizRouter() {
   // GET /api/admin/questions
   router.get('/', async (_req, res) => {
     try {
+      res.set('Cache-Control', 'no-store');
       const list = await db.getQuestions();
       res.json(list);
     } catch (err) {

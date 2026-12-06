@@ -4,14 +4,13 @@ import { createBuildings } from './arena/buildings.js';
 import { createCoins } from './entities/coin.js';
 import { createQuestionBoxes } from './entities/questionBox.js';
 import { createObstacles, createWaveDirector } from './entities/obstacles.js';
-import { createHud } from './ui/hud.js';
 import { createIntroSequence } from './intro/introSequence.js';
 import { createSpeedLines } from './ui/speedlines.js';
 import { createPlayer, loadSavedCharacter, saveCharacter } from './entities/player.js';
 import { createGestureRecognizer, extractLandmarks, POSE_LABEL } from './input/gesture.js';
 
 let player, selectedCharacter = loadSavedCharacter();
-let coinSys, boxSys, obstSys, waves, hud;
+let coinSys, boxSys, obstSys, waves;
 let speedLines;
 let gestures = null;
 let introSeq = null;
@@ -23,8 +22,13 @@ window.addEventListener('cyber-character', (e) => {
 });
 
 const $ = (id) => document.getElementById(id);
-const playerInfo = JSON.parse(sessionStorage.getItem('cyberSmartPlayer') || 'null');
-if (!playerInfo) location.href = '/#mulai';
+let playerInfo = null;
+try {
+  playerInfo = JSON.parse(sessionStorage.getItem('cyberSmartPlayer') || 'null');
+} catch {
+  playerInfo = null;
+}
+if (!playerInfo || !playerInfo.name) location.href = '/#daftar';
 $('playerLabel').textContent = playerInfo?.name?.toUpperCase() || 'PLAYER';
 
 const intro = $('gameIntro');
@@ -139,10 +143,10 @@ function disposeObject(obj) {
 }
 
 async function loadQuestions() {
-  const r = await fetch('/api/questions');
+  const r = await fetch('/api/questions', { cache: 'no-store' });
   if (!r.ok) throw new Error('Pertanyaan tidak dapat dimuat.');
   questions = await r.json();
-  if (!questions.length) throw new Error('Bank pertanyaan PDF belum tersedia di database.');
+  if (!questions.length) throw new Error('Bank pertanyaan belum tersedia di database.');
   questionDeck = [...questions].sort(() => Math.random() - 0.5);
 }
 
@@ -255,11 +259,12 @@ function stopBgm() {
 }
 
 // ===== Backsound MP3 (lapisan terpisah; tidak mengubah startBgm/stopBgm/tone/sfx) =====
-const BACKSOUND_SRC = '/audio/main-backsound.mp3';
+const BACKSOUND_SRC = '/audio/mainbacksound.mp3';
 const BACKSOUND_VOLUME = 0.28;
 let backsound = null;
 let backsoundWanted = false; // true sejak playIntro() sampai finishGame()/stopCamera()
 let backsoundRetryAt = 0;
+let backsoundUnlockBound = false;
 
 function ensureBacksound() {
   if (backsound) return backsound;
@@ -275,6 +280,22 @@ function backsoundShouldPlay() {
   return backsoundWanted && soundEnabled && !paused && !quizOpen && !gameEnded && !document.hidden;
 }
 
+function unlockBacksound() {
+  backsoundUnlockBound = false;
+  document.removeEventListener('pointerdown', unlockBacksound, true);
+  document.removeEventListener('keydown', unlockBacksound, true);
+  document.removeEventListener('touchstart', unlockBacksound, true);
+  syncBacksound();
+}
+
+function bindBacksoundUnlock() {
+  if (backsoundUnlockBound) return;
+  backsoundUnlockBound = true;
+  document.addEventListener('pointerdown', unlockBacksound, true);
+  document.addEventListener('keydown', unlockBacksound, true);
+  document.addEventListener('touchstart', unlockBacksound, true);
+}
+
 // Samakan status putar MP3 dengan state game (paused, quizOpen, soundEnabled, dll.)
 function syncBacksound() {
   if (!backsoundWanted) return;
@@ -288,15 +309,7 @@ function syncBacksound() {
   if (p && p.catch) {
     p.catch(() => {
       // Autoplay diblokir: coba lagi pada interaksi pertama / countdown / loop
-      const unlock = () => {
-        document.removeEventListener('pointerdown', unlock, true);
-        document.removeEventListener('keydown', unlock, true);
-        document.removeEventListener('touchstart', unlock, true);
-        syncBacksound();
-      };
-      document.addEventListener('pointerdown', unlock, true);
-      document.addEventListener('keydown', unlock, true);
-      document.addEventListener('touchstart', unlock, true);
+      bindBacksoundUnlock();
     });
   }
 }
@@ -309,6 +322,12 @@ function startBacksound() {
 // Berhenti total: pause + kembali ke awal
 function stopBacksound() {
   backsoundWanted = false;
+  if (backsoundUnlockBound) {
+    backsoundUnlockBound = false;
+    document.removeEventListener('pointerdown', unlockBacksound, true);
+    document.removeEventListener('keydown', unlockBacksound, true);
+    document.removeEventListener('touchstart', unlockBacksound, true);
+  }
   if (backsound) {
     backsound.pause();
     backsound.currentTime = 0;
@@ -327,7 +346,7 @@ document.addEventListener('visibilitychange', syncBacksound);
 
 function setStatus(text, ok = false) {
   const el = $('trackingStatus');
-  el.innerHTML = `<i class="${ok ? 'online' : ''}"></i> ${text}`;
+  el.innerHTML = `<i class="${ok ? 'online' : ''}"></i> ${safeText(text)}`;
 }
 
 function init3D() {
@@ -413,6 +432,9 @@ function init3D() {
       sfx('box');
       openQuestion(q);
     },
+    onMiss: (q) => {
+      if (q) questionDeck.push(q);
+    },
   });
   obstSys = createObstacles({
     laneX,
@@ -434,8 +456,22 @@ function init3D() {
   waves = createWaveDirector(obstSys);
   scene.add(coinSys.group, boxSys.group, obstSys.group);
 
-  hud = createHud();
-  speedLines = createSpeedLines({ parent: stage, zIndex: 2 });
+  speedLines = createSpeedLines({
+    parent: stage,
+    zIndex: 4,
+    avoidSelectors: [
+      '.hud',
+      '.hud > div',
+      '.cam-pip',
+      '#camPip',
+      '.tracking-status',
+      '#trackingStatus',
+      '.stage-hint',
+      '#stageHint',
+      '.gc-btn',
+      'button',
+    ],
+  });
   coinGeometry = new THREE.TorusGeometry(0.36, 0.12, 10, 24);
   boxGeometry = new THREE.BoxGeometry(0.85, 0.85, 0.85);
 
@@ -554,7 +590,7 @@ async function startGame(useCamera) {
     $('startManual').disabled = false;
     showError(
       'Belum bisa memulai permainan.' +
-        (err && err.name === 'Error' && err.message ? ' ' + err.message : '') +
+        (err && err.message ? ' ' + err.message : '') +
         '\n\nPeriksa izin kamera dan koneksi internet. Kamu juga bisa mencoba mode manual.',
       { confirmText: 'Mengerti' }
     );
@@ -663,8 +699,28 @@ async function countdown() {
   el.classList.add('hidden');
 }
 
+function formatHudTime(sec) {
+  const s = Math.max(0, Math.ceil(sec));
+  const m = Math.floor(s / 60);
+  const r = s % 60;
+  return `${String(m).padStart(2, '0')}:${String(r).padStart(2, '0')}`;
+}
+
 function updateHud() {
-  hud.set({ time: remaining, score, coins, boxes, lives });
+  if ($('timer')) $('timer').textContent = formatHudTime(remaining);
+  if ($('score')) $('score').textContent = String(score);
+  if ($('coinCount')) $('coinCount').textContent = String(coins);
+  if ($('boxCount')) $('boxCount').textContent = String(boxes);
+
+  const lifeEl = $('lifeCount');
+  if (lifeEl) {
+    const safeLives = clamp(lives, 0, 3);
+    lifeEl.setAttribute('aria-label', `${safeLives} dari 3 nyawa tersisa`);
+    const hearts = lifeEl.querySelectorAll('.hud-heart');
+    hearts.forEach((h, idx) => {
+      h.classList.toggle('off', idx >= safeLives);
+    });
+  }
 }
 
 function loop(now) {
@@ -686,7 +742,6 @@ function loop(now) {
   updateObjects(dt);
   animate3D(now, dt);
   updateHud();
-  hud.update(dt);
 
   if (remaining <= 0) {
     endReason = 'WAKTU HABIS';
@@ -780,6 +835,7 @@ function openQuestion(q) {
   draftAnswer = null;
   quizOpen = true;
   paused = true;
+  speedLines?.setVisible(false);
   stopBgm();
   syncBacksound(); // kuis terbuka -> jeda backsound
   cancelAnimationFrame(animationId);
@@ -894,6 +950,7 @@ function answerQuestion(option) {
 
     setStatus('JAWABAN TERSIMPAN · LANJUTKAN!', cameraActive);
     paused = false;
+    speedLines?.setVisible(true);
     lastTime = performance.now();
     animationId = requestAnimationFrame(loop);
     startBgm();
@@ -1337,10 +1394,10 @@ document.addEventListener('fullscreenchange', () => {
 function toggleSound() {
   soundEnabled = !soundEnabled;
   const label = soundEnabled ? '🔊 SUARA' : '🔇 SENYAP';
-  $('soundToggle').textContent = label;
-  $('gameSoundToggle').textContent = soundEnabled ? '🔊' : '🔇';
   $('soundToggle').setAttribute('aria-pressed', String(soundEnabled));
   $('gameSoundToggle').setAttribute('aria-pressed', String(soundEnabled));
+  $('soundToggle').textContent = label;
+  $('gameSoundToggle').textContent = soundEnabled ? '🔊' : '🔇';
   syncBacksound();
   if (soundEnabled) {
     initAudio();
@@ -1357,6 +1414,7 @@ $('pauseBtn').addEventListener('click', () => {
   if (!running || gameEnded) return;
   paused = !paused;
   $('pauseBtn').textContent = paused ? '▶' : 'Ⅱ';
+  speedLines?.setVisible(!paused && !quizOpen);
   syncBacksound();
   if (paused) {
     cancelAnimationFrame(animationId);
@@ -1411,6 +1469,7 @@ function finishGame() {
   running = false;
   paused = true;
   cancelAnimationFrame(animationId);
+  speedLines?.setVisible(false);
   stopBgm();
   stopBacksound();
   stopCamera();
@@ -1491,9 +1550,9 @@ function renderReview(filter) {
               a.isCorrect ? '✓ BENAR' : '✕ SALAH'
             } · ${safeText(a.category)} — ${safeText(
               a.prompt
-            )}</summary><div class="review-content"><p><b>Jawabanmu:</b> ${a.selectedOption}. ${safeText(
+            )}</summary><div class="review-content"><p><b>Jawabanmu:</b> ${safeText(a.selectedOption)}. ${safeText(
               a.selectedText
-            )}</p><p><b>Jawaban benar:</b> ${a.correctOption}. ${safeText(
+            )}</p><p><b>Jawaban benar:</b> ${safeText(a.correctOption)}. ${safeText(
               a.correctText
             )}</p><p><b>Pembahasan:</b> ${safeText(
               a.explanation
@@ -1520,6 +1579,16 @@ $('reflectionForm').addEventListener('submit', async (e) => {
     });
     if (!ok) return;
   }
+  const reflections = [
+    $('reflection1').value.trim(),
+    $('reflection2').value.trim(),
+    $('reflection3').value.trim(),
+  ];
+  if (reflections.some((x) => !x)) {
+    showWarning('Lengkapi ketiga pertanyaan refleksi sebelum mengirim.', { confirmText: 'Mengerti' });
+    return;
+  }
+
   const btn = $('submitResult');
   btn.disabled = true;
   btn.textContent = 'MENGIRIM HASIL...';
@@ -1538,11 +1607,7 @@ $('reflectionForm').addEventListener('submit', async (e) => {
       durationSeconds: Math.max(0, Math.round(300 - remaining)),
       endReason,
       answers: answers.map((a) => ({ questionId: a.questionId, selectedOption: a.selectedOption })),
-      reflections: [
-        $('reflection1').value.trim(),
-        $('reflection2').value.trim(),
-        $('reflection3').value.trim(),
-      ],
+      reflections,
     };
 
     const r = await fetch('/api/submissions', {
@@ -1569,7 +1634,6 @@ function disposeScene() {
   coinSys?.dispose();
   boxSys?.dispose();
   obstSys?.dispose();
-  hud?.dispose();
   speedLines?.dispose();
   speedLines = null;
   player?.dispose();

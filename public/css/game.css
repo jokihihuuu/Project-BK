@@ -288,12 +288,14 @@ body.game-page .play-area.is-fullscreen .camera-stage .tracking-status {
 body.game-page .play-area .camera-stage .hud{position:absolute;z-index:8;top:12px;left:50%;right:auto;transform:translateX(-50%);margin:0;display:flex;grid-template-columns:none;gap:10px;width:max-content;max-width:calc(100% - 24px);pointer-events:none}
 body.game-page .play-area .camera-stage .hud>div{display:flex;align-items:center;gap:8px;padding:7px 16px;min-width:0;background:#fffdf5;border:3px solid #fff;border-radius:999px;box-shadow:0 4px 0 #101b3533,0 8px 18px #101b3540;backdrop-filter:none}
 body.game-page .play-area .camera-stage .hud .ico{display:grid;place-items:center;line-height:0;font-size:20px}
-body.game-page .play-area .camera-stage .hud .ico svg{width:clamp(24px,2.7vw,36px);height:clamp(24px,2.7vw,36px);display:block;filter:drop-shadow(0 2px 0 rgba(16,27,53,.25))}
+body.game-page .play-area .camera-stage .hud .ico svg,
+body.game-page .play-area .camera-stage .hud .ico img{width:clamp(24px,2.7vw,36px);height:clamp(24px,2.7vw,36px);display:block;object-fit:contain;filter:drop-shadow(0 2px 0 rgba(16,27,53,.25))}
 body.game-page .play-area .camera-stage .hud b{margin:0;display:block;font:800 clamp(15px,1.8vw,21px) Nunito,Arial,sans-serif;letter-spacing:.5px;color:#101b35;font-variant-numeric:tabular-nums}
 body.game-page .play-area .camera-stage .hud .life-stat b{color:#e43f68;letter-spacing:2px;font-size:clamp(15px,1.8vw,20px)}
 body.game-page .play-area .camera-stage .hud .hud-hearts{display:inline-flex;gap:3px;align-items:center;letter-spacing:0}
 body.game-page .play-area .camera-stage .hud .hud-heart{width:clamp(22px,2.4vw,30px);height:clamp(22px,2.4vw,30px);display:block;transition:filter .2s,opacity .2s,transform .2s}
-body.game-page .play-area .camera-stage .hud .hud-heart svg{width:100%;height:100%;display:block;filter:drop-shadow(0 2px 0 rgba(16,27,53,.25))}
+body.game-page .play-area .camera-stage .hud .hud-heart svg,
+body.game-page .play-area .camera-stage .hud .hud-heart img{width:100%;height:100%;display:block;object-fit:contain;filter:drop-shadow(0 2px 0 rgba(16,27,53,.25))}
 body.game-page .play-area .camera-stage .hud .hud-heart.off{filter:grayscale(1) brightness(1.2);opacity:.35;transform:scale(.88)}
 
 /* CAM picture-in-picture (kanan, di bawah HUD) */
@@ -324,7 +326,8 @@ body.game-page .camera-stage .gc-end{color:#e43f68}
  body.game-page .play-area .camera-stage .hud{gap:5px;top:8px}
  body.game-page .play-area .camera-stage .hud>div{padding:5px 10px;gap:5px}
  body.game-page .play-area .camera-stage .hud .ico{font-size:15px}
- body.game-page .play-area .camera-stage .hud .ico svg{width:20px;height:20px}
+ body.game-page .play-area .camera-stage .hud .ico svg,
+ body.game-page .play-area .camera-stage .hud .ico img{width:20px;height:20px}
  body.game-page .play-area .camera-stage .hud .hud-heart{width:18px;height:18px}
  body.game-page .play-area .camera-stage .cam-pip{top:56px;right:8px;width:30%}
  body.game-page .play-area .camera-stage .tracking-status{top:calc(56px + 30vw * 3 / 4 + 6px);left:auto;right:8px;width:30%;max-width:none;font-size:9.5px;padding:5px 8px;gap:4px}

@@ -39,13 +39,23 @@ async function ensureAdminSession() {
 }
 
 async function api(url, options = {}) {
-  const r = await fetch(url, { headers: { 'Content-Type': 'application/json' }, ...options });
+  const r = await fetch(url, {
+    cache: 'no-store',
+    headers: { 'Content-Type': 'application/json' },
+    ...options,
+  });
   const d = await r.json().catch(() => ({}));
   if (r.status === 401) {
     location.href = '/admin';
-    throw new Error('Sesi admin berakhir. Silakan login kembali.');
+    const err = new Error('Sesi admin berakhir. Silakan login kembali.');
+    err.status = 401;
+    throw err;
   }
-  if (!r.ok) throw new Error(d.message || 'Terjadi kesalahan.');
+  if (!r.ok) {
+    const err = new Error(d.message || 'Terjadi kesalahan.');
+    err.status = r.status;
+    throw err;
+  }
   return d;
 }
 
@@ -120,13 +130,31 @@ function renderList() {
     .join('');
 }
 
+function setCategorySelect(value) {
+  editorCategory.querySelectorAll('option[data-custom-indicator]').forEach((opt) => opt.remove());
+  const clean = String(value || '').trim();
+  if (!clean) {
+    editorCategory.value = '';
+    return;
+  }
+  const exists = [...editorCategory.options].some((opt) => opt.value === clean);
+  if (!exists) {
+    const opt = document.createElement('option');
+    opt.value = clean;
+    opt.textContent = clean;
+    opt.dataset.customIndicator = 'true';
+    editorCategory.appendChild(opt);
+  }
+  editorCategory.value = clean;
+}
+
 function loadIntoEditor(item) {
   editorStatus.classList.add('hidden');
   if (item) {
     selectedId = item.id;
     editorIdEl.value = item.id;
     editorModeBadge.textContent = `EDIT ${item.code}`;
-    editorCategory.value = item.category;
+    setCategorySelect(item.category);
     editorPrompt.value = item.prompt;
     editorOpts.A.value = item.options.A;
     editorOpts.B.value = item.options.B;
@@ -140,6 +168,7 @@ function loadIntoEditor(item) {
     editorIdEl.value = '';
     editorModeBadge.textContent = 'SOAL BARU';
     editorForm.reset();
+    setCategorySelect('');
     editorForm.querySelector('input[name="rightAnswer"][value="A"]').checked = true;
   }
   renderList();
@@ -149,8 +178,11 @@ async function loadAll(selectId) {
   try {
     const data = await api('/api/admin/questions');
     items = (Array.isArray(data) ? data : data.questions || []).map(normalize);
-    const target = items.find((i) => i.id === selectId) || items[0] || null;
-    loadIntoEditor(target);
+    const target =
+      selectId != null
+        ? items.find((i) => Number(i.id) === Number(selectId)) || items[0] || null
+        : null;
+    loadIntoEditor(target === null && selectId === undefined ? items[0] || null : target);
   } catch (e) {
     listContainer.innerHTML = `<div class="p-gutter-xl text-center text-light-tertiary font-body text-body-md font-bold">${esc(e.message)}</div>`;
     quotaNote.textContent = 'Gagal memuat bank soal.';
@@ -175,7 +207,7 @@ listContainer.addEventListener('click', async (e) => {
     const id = Number(btn.dataset.id);
     const found = items.find((q) => q.id === id);
     if (!found) return;
-        if (btn.dataset.action === 'edit') {
+    if (btn.dataset.action === 'edit') {
       loadIntoEditor(found);
     } else {
       try {
@@ -187,9 +219,16 @@ listContainer.addEventListener('click', async (e) => {
           danger: true,
           onConfirm: () => api(`/api/admin/questions/${id}`, { method: 'DELETE' }),
         });
-        if (ok) await loadAll(selectedId === id ? null : selectedId);
+        if (ok) {
+          await loadAll(selectedId === id ? undefined : selectedId);
+          showStatus(`Soal ${found.code} berhasil dihapus!`, 'ok');
+        }
       } catch (err) {
         showStatus(err.message, 'error');
+        showError(err.message, {
+          title: err.status === 409 ? 'Soal Sudah Digunakan' : 'Gagal Menghapus Soal',
+          confirmText: 'Mengerti',
+        });
       }
     }
     return;
@@ -212,6 +251,18 @@ editorForm.addEventListener('submit', async (e) => {
     explanation: editorExplanation.value.trim(),
     motivation: editorMotivation.value.trim(),
   };
+  if (!body.prompt) {
+    showStatus('Teks pertanyaan wajib diisi.', 'error');
+    return;
+  }
+  if (body.options.some((o) => !o)) {
+    showStatus('Ketiga pilihan jawaban (A, B, C) wajib diisi.', 'error');
+    return;
+  }
+  if (!body.explanation) {
+    showStatus('Penjelasan jawaban wajib diisi.', 'error');
+    return;
+  }
   const id = editorIdEl.value ? Number(editorIdEl.value) : null;
   const submitBtn = editorForm.querySelector('button[type="submit"]');
   submitBtn.disabled = true;

@@ -1,0 +1,96 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" width="400" height="400">
+  <defs>
+    <linearGradient id="boxBlueLeft" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0088FF" />
+      <stop offset="100%" stop-color="#0052CC" />
+    </linearGradient>
+    <linearGradient id="boxBlueRight" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0077EE" />
+      <stop offset="100%" stop-color="#0044B3" />
+    </linearGradient>
+    <linearGradient id="boxBlueTop" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#52B8FF" />
+      <stop offset="100%" stop-color="#1E88E5" />
+    </linearGradient>
+    <linearGradient id="frameGold" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FFE63B" />
+      <stop offset="50%" stop-color="#FFB300" />
+      <stop offset="100%" stop-color="#F57C00" />
+    </linearGradient>
+    <radialGradient id="rivetMetal" cx="35%" cy="35%" r="65%">
+      <stop offset="0%" stop-color="#FFFFFF" />
+      <stop offset="55%" stop-color="#A6B4C4" />
+      <stop offset="100%" stop-color="#4A5568" />
+    </radialGradient>
+  </defs>
+
+  
+  <polygon points="35,288 185,375 365,295 215,220" fill="#7D9CC7" stroke="#7D9CC7" stroke-width="14" stroke-linejoin="round" />
+
+  
+  <polygon points="215,32 362,62 362,272 185,350 45,272 45,62" fill="url(#frameGold)" stroke="#0D0D0D" stroke-width="11" stroke-linejoin="round" />
+
+  
+  <polygon points="215,46 318,67 185,95 92,72" fill="url(#boxBlueTop)" stroke="#0D0D0D" stroke-width="4.5" stroke-linejoin="round" />
+  
+  <polygon points="64,95 162,122 162,302 64,248" fill="url(#boxBlueLeft)" stroke="#0D0D0D" stroke-width="4.5" stroke-linejoin="round" />
+  
+  <polygon points="212,122 342,92 342,248 212,302" fill="url(#boxBlueRight)" stroke="#0D0D0D" stroke-width="4.5" stroke-linejoin="round" />
+
+  
+  <polyline points="45,62 185,102 362,62" fill="none" stroke="#0D0D0D" stroke-width="5" stroke-linejoin="round" />
+  <line x1="185" y1="102" x2="185" y2="350" stroke="#0D0D0D" stroke-width="5" />
+  
+  <polyline points="45,102 74,108 74,74" fill="none" stroke="#0D0D0D" stroke-width="4" />
+  <polyline points="148,92 148,134 185,144 224,134 224,92" fill="none" stroke="#0D0D0D" stroke-width="4" />
+  <polyline points="328,70 328,105 362,98" fill="none" stroke="#0D0D0D" stroke-width="4" />
+  <polyline points="45,235 74,250 74,288" fill="none" stroke="#0D0D0D" stroke-width="4" />
+  <polyline points="150,295 150,330" fill="none" stroke="#0D0D0D" stroke-width="4" />
+  <polyline points="222,295 222,332" fill="none" stroke="#0D0D0D" stroke-width="4" />
+  <polyline points="328,248 328,286" fill="none" stroke="#0D0D0D" stroke-width="4" />
+
+  
+  <polyline points="54,67 185,104 352,66" fill="none" stroke="#FFF9B0" stroke-width="5" stroke-linecap="round" />
+  <line x1="185" y1="108" x2="185" y2="338" stroke="#FFF9B0" stroke-width="5" stroke-linecap="round" />
+
+  
+  
+  <ellipse cx="215" cy="40" rx="6" ry="3.5" fill="url(#rivetMetal)" stroke="#0D0D0D" stroke-width="2.5" />
+  <ellipse cx="75" cy="64" rx="6.5" ry="3.5" fill="url(#rivetMetal)" stroke="#0D0D0D" stroke-width="2.5" />
+  <ellipse cx="332" cy="62" rx="6.5" ry="3.5" fill="url(#rivetMetal)" stroke="#0D0D0D" stroke-width="2.5" />
+  <ellipse cx="182" cy="84" rx="7" ry="4" fill="url(#rivetMetal)" stroke="#0D0D0D" stroke-width="2.5" />
+  
+  <circle cx="58" cy="86" r="6" fill="url(#rivetMetal)" stroke="#0D0D0D" stroke-width="2.5" />
+  <circle cx="163" cy="116" r="7" fill="url(#rivetMetal)" stroke="#0D0D0D" stroke-width="2.5" />
+  <circle cx="62" cy="260" r="6" fill="url(#rivetMetal)" stroke="#0D0D0D" stroke-width="2.5" />
+  <circle cx="164" cy="316" r="6.5" fill="url(#rivetMetal)" stroke="#0D0D0D" stroke-width="2.5" />
+  
+  <circle cx="206" cy="116" r="7" fill="url(#rivetMetal)" stroke="#0D0D0D" stroke-width="2.5" />
+  <circle cx="346" cy="85" r="6.5" fill="url(#rivetMetal)" stroke="#0D0D0D" stroke-width="2.5" />
+  <circle cx="206" cy="316" r="6.5" fill="url(#rivetMetal)" stroke="#0D0D0D" stroke-width="2.5" />
+  <circle cx="346" cy="262" r="6" fill="url(#rivetMetal)" stroke="#0D0D0D" stroke-width="2.5" />
+
+  
+  <g transform="translate(110, 198) skewY(22) scale(0.78, 1)">
+    
+    <g transform="translate(6, 5)">
+      <path d="M -32,-38 L -14,-56 L 18,-56 L 34,-36 L 34,-8 L 12,12 L 12,26 L -12,26 L -12,2 L 10,-16 L 10,-32 L -10,-32 L -10,-20 L -32,-20 Z" fill="#0D0D0D" />
+      <rect x="-12" y="36" width="24" height="22" fill="#0D0D0D" />
+    </g>
+    
+    <path d="M -32,-38 L -14,-56 L 18,-56 L 34,-36 L 34,-8 L 12,12 L 12,26 L -12,26 L -12,2 L 10,-16 L 10,-32 L -10,-32 L -10,-20 L -32,-20 Z" fill="#F4F7FA" stroke="#0D0D0D" stroke-width="4" stroke-linejoin="round" />
+    <rect x="-12" y="36" width="24" height="22" fill="#F4F7FA" stroke="#0D0D0D" stroke-width="4" stroke-linejoin="round" />
+  </g>
+
+  
+  <g transform="translate(278, 196) skewY(-18) scale(0.95, 1.05)">
+    
+    <g transform="translate(-7, 5)">
+      <path d="M -34,-40 L -14,-58 L 20,-58 L 36,-38 L 36,-8 L 14,14 L 14,28 L -12,28 L -12,2 L 10,-16 L 10,-34 L -10,-34 L -10,-20 L -34,-20 Z" fill="#0D0D0D" />
+      <rect x="-12" y="38" width="26" height="24" fill="#0D0D0D" />
+    </g>
+    
+    <path d="M -34,-40 L -14,-58 L 20,-58 L 36,-38 L 36,-8 L 14,14 L 14,28 L -12,28 L -12,2 L 10,-16 L 10,-34 L -10,-34 L -10,-20 L -34,-20 Z" fill="#F4F7FA" stroke="#0D0D0D" stroke-width="4" stroke-linejoin="round" />
+    <rect x="-12" y="38" width="26" height="24" fill="#F4F7FA" stroke="#0D0D0D" stroke-width="4" stroke-linejoin="round" />
+  </g>
+</svg>

@@ -43,12 +43,6 @@ if (process.env.ADMIN2_USERNAME && process.env.ADMIN2_PASSWORD) {
   });
 }
 
-function isHttpsRequest(req) {
-  if (req.secure) return true;
-  const proto = String(req.headers['x-forwarded-proto'] || '').split(',')[0].trim().toLowerCase();
-  return proto === 'https';
-}
-
 function requireAdmin(req, res, next) {
   if (!req.session?.isAdmin) {
     return res.status(401).json({ message: 'Silakan login sebagai admin BK terlebih dahulu.' });
@@ -61,9 +55,7 @@ function parseIntId(value) {
   return Number.isInteger(num) && num > 0 ? num : null;
 }
 
-if (process.env.NODE_ENV === 'production' || process.env.TRUST_PROXY === '1') {
-  app.set('trust proxy', 1);
-}
+app.set('trust proxy', 1);
 
 app.use(helmet({ contentSecurityPolicy: false }));
 app.use(express.json({ limit: '150kb' }));
@@ -78,23 +70,11 @@ app.use(
     cookie: {
       httpOnly: true,
       sameSite: 'lax',
-      secure: process.env.NODE_ENV === 'production' ? 'auto' : false,
+      secure: 'auto',
       maxAge: 4 * 60 * 60 * 1000
     }
   })
 );
-
-app.use((req, res, next) => {
-  if (
-    process.env.NODE_ENV === 'production' &&
-    req.session &&
-    req.session.cookie &&
-    req.session.cookie.secure === 'auto'
-  ) {
-    req.session.cookie.secure = isHttpsRequest(req);
-  }
-  next();
-});
 
 app.use(express.static(PUBLIC_DIR));
 app.use('/vendor/three', express.static(path.join(__dirname, 'node_modules', 'three', 'build')));
@@ -107,8 +87,11 @@ app.use(
 app.use('/api/admin/questions', requireAdmin, adminQuizRoutes());
 
 /* ---------------- Routes: Public Game & Submissions ---------------- */
+app.get('/health', (_req, res) => res.json({ ok: true }));
+
 app.get('/api/questions', async (req, res) => {
   try {
+    res.set('Cache-Control', 'no-store');
     const questions = await db.getQuestions();
     return res.json(questions);
   } catch (err) {
@@ -129,8 +112,12 @@ app.post('/api/submissions', async (req, res) => {
       return res.status(400).json({ message: 'Format jawaban tidak valid.' });
     }
 
+    if (body.answers.some((a) => !a || typeof a !== 'object')) {
+      return res.status(400).json({ message: 'Format item jawaban tidak valid.' });
+    }
+
     const ids = body.answers.map((a) => Number(a.questionId));
-    if (ids.some((x) => !Number.isInteger(x)) || new Set(ids).size !== ids.length) {
+    if (ids.some((x) => !Number.isInteger(x) || x <= 0) || new Set(ids).size !== ids.length) {
       return res.status(400).json({ message: 'Ada pertanyaan tidak valid atau duplikat.' });
     }
 
@@ -141,7 +128,7 @@ app.post('/api/submissions', async (req, res) => {
 
     const answerRows = body.answers.map((a) => {
       const q = qs.find((x) => Number(x.id) === Number(a.questionId));
-      const selected = String(a.selectedOption || '').toUpperCase();
+      const selected = String(a.selectedOption || '').trim().toUpperCase();
       if (!['A', 'B', 'C'].includes(selected)) {
         throw new Error('Pilihan jawaban harus A, B, atau C.');
       }
@@ -160,22 +147,31 @@ app.post('/api/submissions', async (req, res) => {
     }
 
     const rawEndReason = typeof body.endReason === 'string' ? body.endReason.trim() : '';
-    const endReason = ALLOWED_END_REASONS.has(rawEndReason) ? rawEndReason : 'WAKTU HABIS';
+    if (rawEndReason && !ALLOWED_END_REASONS.has(rawEndReason)) {
+      return res.status(400).json({ message: 'Alasan selesai permainan tidak valid.' });
+    }
+    const endReason = rawEndReason || 'WAKTU HABIS';
+
+    const toBoundedInt = (val, min, max) => {
+      const num = Number(val);
+      if (!Number.isFinite(num)) return min;
+      return Math.max(min, Math.min(max, Math.round(num)));
+    };
 
     const correct = answerRows.filter((a) => a.isCorrect).length;
     const wrong = answerRows.length - correct;
-    const score = Math.max(0, Math.min(100000, Number(body.score) || 0));
+    const score = toBoundedInt(body.score, 0, 100000);
 
     const id = await db.createSubmission({
       studentName: name,
-      school: String(body.school || '').slice(0, 100),
-      grade: String(body.grade || '').slice(0, 30),
-      score: Math.round(score),
-      collected: Math.min(16, Math.max(0, Number(body.collected) || 0)),
-      coins: Math.max(0, Math.min(9999, Number(body.coins) || 0)),
+      school: String(body.school || '').trim().slice(0, 100),
+      grade: String(body.grade || '').trim().slice(0, 30),
+      score,
+      collected: toBoundedInt(body.collected, 0, 16),
+      coins: toBoundedInt(body.coins, 0, 9999),
       correctCount: correct,
       wrongCount: wrong,
-      durationSeconds: Math.max(0, Math.min(300, Number(body.durationSeconds) || 0)),
+      durationSeconds: toBoundedInt(body.durationSeconds, 0, 300),
       endReason,
       reflections,
       answerRows
@@ -201,11 +197,20 @@ app.post('/api/admin/login', (req, res) => {
   }
   req.session.isAdmin = true;
   req.session.adminUsername = account.username;
-  return res.json({ message: 'Login berhasil.', username: account.username });
+  return req.session.save((err) => {
+    if (err) {
+      console.error(err);
+      return res.status(500).json({ message: 'Gagal menyimpan sesi login.' });
+    }
+    return res.json({ message: 'Login berhasil.', username: account.username });
+  });
 });
 
 app.post('/api/admin/logout', requireAdmin, (req, res) => {
-  req.session.destroy(() => res.json({ message: 'Logout berhasil.' }));
+  req.session.destroy(() => {
+    res.clearCookie('cybersmart.sid');
+    return res.json({ message: 'Logout berhasil.' });
+  });
 });
 
 app.get('/api/admin/me', requireAdmin, (req, res) => {

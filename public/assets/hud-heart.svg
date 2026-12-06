@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" width="400" height="400">
+  <defs>
+    <linearGradient id="heartBase" x1="20%" y1="10%" x2="80%" y2="90%">
+      <stop offset="0%" stop-color="#FF3B2F" />
+      <stop offset="55%" stop-color="#E60000" />
+      <stop offset="100%" stop-color="#A80000" />
+    </linearGradient>
+    <linearGradient id="heartFacetLight" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FF9E99" />
+      <stop offset="100%" stop-color="#FF2A1F" />
+    </linearGradient>
+    <linearGradient id="heartShadowRight" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#99000A" />
+      <stop offset="100%" stop-color="#590006" />
+    </linearGradient>
+  </defs>
+
+  
+  <ellipse cx="205" cy="332" rx="120" ry="26" fill="#7D9CC7" />
+
+  
+  <path d="M 200,342 C 200,342 42,235 42,140 C 42,82 88,45 140,45 C 172,45 192,62 200,82 C 208,62 228,45 260,45 C 312,45 358,82 358,140 C 358,235 200,342 200,342 Z" fill="url(#heartBase)" stroke="#0D0D0D" stroke-width="11" stroke-linejoin="round" />
+
+  
+  
+  <path d="M 200,330 C 200,330 52,228 52,140 C 52,90 92,55 140,55 C 169,55 188,70 200,92 C 212,70 231,55 260,55 C 308,55 348,90 348,140 C 348,228 200,330 200,330 Z" fill="none" stroke="#FF756E" stroke-width="7" opacity="0.75" />
+
+  
+  <path d="M 200,295 C 200,295 72,208 72,140 C 72,102 102,72 140,72 C 166,72 186,88 200,112 C 214,88 234,72 260,72 C 298,72 328,102 328,140 C 328,208 200,295 200,295 Z" fill="url(#heartFacetLight)" />
+
+  
+  <path d="M 200,295 L 200,332 C 200,332 348,228 348,140 C 348,125 344,112 338,100 L 326,125 C 328,132 328,138 328,142 C 328,208 200,295 200,295 Z" fill="url(#heartShadowRight)" />
+
+  
+  <path d="M 145,235 C 215,205 295,155 298,102 C 294,85 278,72 260,72 C 298,72 328,102 328,140 C 328,208 200,295 200,295 Z" fill="#D40000" opacity="0.65" />
+
+  
+  <line x1="200" y1="295" x2="200" y2="334" stroke="#4D0005" stroke-width="3.5" stroke-linecap="round" />
+
+  
+  <ellipse cx="105" cy="100" rx="32" ry="18" transform="rotate(-38 105 100)" fill="#FFFFFF" />
+  <ellipse cx="90" cy="144" rx="7" ry="11" transform="rotate(-10 90 144)" fill="#FFFFFF" />
+  <polygon points="138,76 146,82 136,86" fill="#FFFFFF" />
+
+  
+  <path d="M 230,96 Q 245,80 264,76 Q 268,81 264,85 Q 248,92 232,104 Z" fill="#FFFFFF" />
+</svg>

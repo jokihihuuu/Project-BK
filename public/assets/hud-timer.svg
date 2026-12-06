@@ -1,0 +1,95 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" width="400" height="400">
+  <defs>
+    <linearGradient id="timerBlueBody" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#38B6FF" />
+      <stop offset="45%" stop-color="#0077FF" />
+      <stop offset="100%" stop-color="#0039A6" />
+    </linearGradient>
+    <linearGradient id="timerSide3D" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#0088FF" />
+      <stop offset="40%" stop-color="#4CC2FF" />
+      <stop offset="100%" stop-color="#002B80" />
+    </linearGradient>
+    <linearGradient id="metalCap" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#6E7A8A" />
+      <stop offset="30%" stop-color="#FFFFFF" />
+      <stop offset="65%" stop-color="#9BA8B8" />
+      <stop offset="100%" stop-color="#3D4654" />
+    </linearGradient>
+    <linearGradient id="alertYellow" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FFF23B" />
+      <stop offset="100%" stop-color="#FF9500" />
+    </linearGradient>
+    <radialGradient id="dialFace" cx="40%" cy="35%" r="65%">
+      <stop offset="0%" stop-color="#FFFFFF" />
+      <stop offset="75%" stop-color="#F0F4F8" />
+      <stop offset="100%" stop-color="#DCE4EC" />
+    </radialGradient>
+  </defs>
+
+  
+  <ellipse cx="180" cy="362" rx="125" ry="20" fill="#7D9CC7" />
+
+  
+  <g transform="translate(96, 128) rotate(-42)">
+    <rect x="-26" y="-22" width="52" height="28" rx="6" fill="url(#metalCap)" stroke="#0D0D0D" stroke-width="8" stroke-linejoin="round" />
+  </g>
+
+  
+  <g transform="translate(178, 62) rotate(-8)">
+    
+    <rect x="-20" y="6" width="40" height="22" fill="url(#metalCap)" stroke="#0D0D0D" stroke-width="8" />
+    
+    <ellipse cx="0" cy="6" rx="40" ry="13" fill="#4A5568" stroke="#0D0D0D" stroke-width="8" />
+    <rect x="-40" y="-16" width="80" height="22" fill="url(#metalCap)" stroke="#0D0D0D" stroke-width="8" stroke-linejoin="round" />
+    <ellipse cx="0" cy="-16" rx="40" ry="13" fill="#E2E8F0" stroke="#0D0D0D" stroke-width="8" />
+    
+    <line x1="-18" y1="-4" x2="-18" y2="16" stroke="#2D3748" stroke-width="4" stroke-linecap="round" />
+    <line x1="14" y1="-3" x2="14" y2="17" stroke="#2D3748" stroke-width="4" stroke-linecap="round" />
+  </g>
+
+  
+  <g transform="translate(205, 224) rotate(-8)">
+    
+    <path d="M -25,-140 L -12,-140 A 132,140 0 0,1 -12,140 L -25,140 A 132,140 0 0,1 -25,-140 Z" fill="url(#timerSide3D)" stroke="#0D0D0D" stroke-width="11" stroke-linejoin="round" />
+    
+    <ellipse cx="10" cy="0" rx="132" ry="140" fill="url(#timerBlueBody)" stroke="#0D0D0D" stroke-width="11" />
+    
+    <path d="M -98,-65 A 120,128 0 0,1 55,-118" fill="none" stroke="#8CE0FF" stroke-width="10" stroke-linecap="round" />
+
+    
+    <ellipse cx="14" cy="0" rx="102" ry="108" fill="url(#dialFace)" stroke="#0D0D0D" stroke-width="7" />
+
+    
+    <g stroke="#2B2B2B" stroke-width="9" stroke-linecap="round">
+      <line x1="14" y1="-92" x2="14" y2="-75" />
+      <line x1="74" y1="-65" x2="62" y2="-52" />
+      <line x1="98" y1="0" x2="82" y2="0" />
+      <line x1="74" y1="65" x2="62" y2="52" />
+      <line x1="14" y1="92" x2="14" y2="75" />
+      <line x1="-46" y1="65" x2="-34" y2="52" />
+      <line x1="-70" y1="0" x2="-54" y2="0" />
+      <line x1="-46" y1="-65" x2="-34" y2="-52" />
+    </g>
+
+    
+    <circle cx="12" cy="8" r="21" fill="#CBD5E1" />
+
+    
+    <g transform="translate(14, 0) rotate(42)">
+      <path d="M -11,0 L -4,-74 Q 0,-80 4,-74 L 11,0 Z" fill="#FF2A1F" stroke="#0D0D0D" stroke-width="6" stroke-linejoin="round" />
+      
+      <line x1="-2" y1="-16" x2="-1" y2="-64" stroke="#FF9E99" stroke-width="3.5" stroke-linecap="round" />
+    </g>
+
+    
+    <circle cx="14" cy="0" r="19" fill="#FF9500" stroke="#0D0D0D" stroke-width="6.5" />
+    <circle cx="11" cy="-4" r="7" fill="#FFF275" />
+  </g>
+
+  
+  <g>
+    <polygon points="288,88 304,26 332,40 295,94" fill="url(#alertYellow)" stroke="#B84B00" stroke-width="3" stroke-linejoin="round" />
+    <polygon points="306,102 356,50 376,76 312,110" fill="url(#alertYellow)" stroke="#B84B00" stroke-width="3" stroke-linejoin="round" />
+  </g>
+</svg>

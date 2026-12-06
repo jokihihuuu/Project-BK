@@ -14,9 +14,11 @@
 .answer-item small,.reflection-results h3{display:block}
 
 /* ===== Seleksi & status baris tabel siswa ===== */
+#deleteSelectedBtn.hidden{display:none!important}
 .student-row{cursor:pointer;background:transparent}
-.student-row:hover{background:rgba(36,216,232,.20)}                                   /* hover: cyan lembut */
-.student-row.is-active{background:rgba(22,119,255,.18);box-shadow:inset 6px 0 0 #1677FF} /* aktif/diklik: biru + garis kiri */
+.student-row:hover{background:rgba(36,216,232,.22)}                                         /* hover: cyan lembut */
+.student-row.is-active{background:rgba(22,119,255,.18);box-shadow:inset 6px 0 0 #1677FF}   /* aktif/diklik: biru + garis kiri */
+.student-row.is-active:hover{background:rgba(22,119,255,.26)}
 .student-row.is-selected{background:rgba(255,213,42,.34);box-shadow:inset 6px 0 0 #FFD52A} /* dicentang: kuning */
 .student-row.is-selected:hover{background:rgba(255,213,42,.48)}
 .student-row.is-selected.is-active{background:rgba(255,213,42,.34);box-shadow:inset 6px 0 0 #1677FF,inset 0 0 0 2px #1677FF}
