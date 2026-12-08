@@ -1,6 +1,27 @@
 /* Kelola Quiz — CRUD bank soal lewat /api/admin/questions */
 const $ = (id) => document.getElementById(id);
-const MIN_QUESTIONS = 10; // game butuh >= 10 soal agar 10 Mystery Box bisa tuntas
+const MIN_QUESTIONS = 5; // game memakai 5 pertanyaan + 5 motivasi per sesi
+const INDICATORS = [
+  'Berpikir Kritis Sebelum Menyebarkan Informasi',
+  'Tidak Menyebarkan Hoaks atau Berita Palsu',
+  'Menggunakan Bahasa yang Baik dan Sopan dalam Berkomentar',
+  'Menolak Perundungan (Cyberbullying) dan Menghina',
+  'Menjaga Privasi dan Keamanan Akun Digital',
+  'Menyadari Dampak Postingan terhadap Orang Lain',
+  'Menghindari dan Menolak Konten Negatif',
+  'Menggunakan Media Sosial untuk Tujuan Positif',
+  'Mengatur Waktu Penggunaan Media Sosial secara Bijak',
+];
+
+function fillIndicatorSelect(sel, placeholder) {
+  sel.innerHTML = '';
+  [['', placeholder], ...INDICATORS.map((t) => [t, t])].forEach(([v, t]) => {
+    const o = document.createElement('option');
+    o.value = v;
+    o.textContent = t;
+    sel.appendChild(o);
+  });
+}
 
 let items = [];
 let selectedId = null; // null = mode "SOAL BARU"
@@ -18,6 +39,8 @@ const editorOpts = { A: $('editor-opt-a'), B: $('editor-opt-b'), C: $('editor-op
 const editorExplanation = $('editor-explanation');
 const editorMotivation = $('editor-motivation');
 const editorStatus = $('editor-status');
+
+fillIndicatorSelect(editorCategory, '-- Belum dipilih (pilih indikator soal) --');
 
 function esc(v) {
   return String(v ?? '').replace(/[&<>"']/g, (c) => ({
@@ -85,8 +108,8 @@ function renderQuota() {
   const n = items.length;
   const ok = n >= MIN_QUESTIONS;
   quotaNote.textContent = ok
-    ? `✓ ${n} soal tersedia — cukup untuk ${MIN_QUESTIONS} Mystery Box per permainan.`
-    : `⚠ Baru ${n} soal. Tambah ${MIN_QUESTIONS - n} soal lagi agar pemain bisa menuntaskan ${MIN_QUESTIONS} Mystery Box.`;
+    ? `✓ ${n} soal tersedia — cukup untuk ${MIN_QUESTIONS} pertanyaan per permainan.`
+    : `⚠ Baru ${n} soal. Tambah ${MIN_QUESTIONS - n} soal lagi (butuh minimal ${MIN_QUESTIONS}; kekurangan akan memakai soal berulang).`;
 }
 
 function renderList() {

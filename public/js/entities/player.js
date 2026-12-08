@@ -89,9 +89,19 @@ function faceTexture(expr, female) {
     g.fillStyle = '#7A1F2A'; g.beginPath(); g.moveTo(48, 92); g.quadraticCurveTo(64, 90, 80, 92); g.quadraticCurveTo(78, 114, 64, 114); g.quadraticCurveTo(50, 114, 48, 92); g.fill(); g.stroke();
     g.fillStyle = '#fff'; g.fillRect(52, 92, 24, 4);                                  // gigi atas
     g.fillStyle = '#FF7A8A'; g.beginPath(); g.ellipse(64, 108, 9, 4.5, 0, 0, 6.283); g.fill();
-  } else {   // smile / idle
-    eye(40, 58); eye(88, 58); brow(26, 34, 52, 33); brow(102, 34, 76, 33);
-    g.beginPath(); g.moveTo(48, 92); g.quadraticCurveTo(64, 108, 80, 92); g.stroke();
+  } else {   // smile / idle — meniru ekspresi arka.svg / luna.svg: mata terpejam gembira (∩), alis melengkung, tawa lebar
+    for (const cx of [40, 88]) {
+      g.strokeStyle = N; g.lineWidth = 4.4; g.beginPath(); g.arc(cx, 66, 12, Math.PI * 1.1, Math.PI * 1.9); g.stroke();                 // kelopak melengkung
+      if (female) { const o = cx < 64 ? -1 : 1; g.lineWidth = 3; g.beginPath(); g.moveTo(cx + o * 11, 58); g.lineTo(cx + o * 17, 53); g.stroke(); }   // bulu mata
+    }
+    g.strokeStyle = BR; g.lineCap = 'round';
+    const arc = (x1, y1, cx, cy, x2, y2, w) => { g.lineWidth = w; g.beginPath(); g.moveTo(x1, y1); g.quadraticCurveTo(cx, cy, x2, y2); g.stroke(); };
+    if (female) { arc(26, 40, 40, 30, 54, 36, 4.2); arc(102, 40, 88, 30, 74, 36, 4.2); }                                                  // alis tipis melengkung
+    else { arc(24, 38, 40, 26, 55, 34, 7.4); arc(104, 38, 88, 26, 73, 34, 7.4); }                                                         // alis tebal gelap
+    g.strokeStyle = N; g.lineWidth = 3.4;
+    g.fillStyle = '#7A1F2A'; g.beginPath(); g.moveTo(44, 90); g.quadraticCurveTo(64, 86, 84, 90); g.quadraticCurveTo(82, 117, 64, 117); g.quadraticCurveTo(46, 117, 44, 90); g.fill(); g.stroke();
+    g.fillStyle = '#fff'; g.beginPath(); g.moveTo(48, 91); g.quadraticCurveTo(64, 89, 80, 91); g.lineTo(79, 98); g.quadraticCurveTo(64, 96, 49, 98); g.fill();   // gigi atas
+    g.fillStyle = '#FF7A8A'; g.beginPath(); g.ellipse(64, 111, 10, 5, 0, 0, 6.283); g.fill();                                              // lidah
   }
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
 }

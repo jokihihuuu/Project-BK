@@ -51,7 +51,7 @@ body{background:radial-gradient(circle at 12% 0%,#e4eaff 0,#f6f3ff 38%,#ebe7ff 1
 .hand-cursor{border-color:#fff;background:#48e5ff44;box-shadow:0 0 0 8px #41dfff33,0 0 28px #50e7ff}.hand-cursor:before{background:#52e8ff;box-shadow:0 0 18px #52e8ff}
 .hand-help{background:#241568d9;border:1px solid #9d8cff}
 .game-controls span{background:#fff;border:1px solid #d6ceff;color:#4b397c}
-.quiz-modal{background:#140d42d9}.quiz-box{border:4px solid #a997ff;box-shadow:0 12px 0 #32208c,0 25px 70px #0009;background:linear-gradient(145deg,#fff,#f0edff)}.quiz-box h2{color:#5531c8}.quiz-options button{background:#f2efff;border:2px solid #c9baff;color:#21194f}.quiz-options button:hover{border-color:#5936d0;background:#e7e0ff}.quiz-options button:disabled{opacity:.6;cursor:default}
+.quiz-modal{background:#140d42d9}.quiz-box{border:4px solid #a997ff;box-shadow:0 12px 0 #32208c,0 25px 70px #0009;background:linear-gradient(145deg,#fff,#f0edff)}.quiz-box h2{color:#5531c8}.quiz-options button{background:#f2efff;border:2px solid #c9baff;color:#21194f}.quiz-options button:hover{border-color:#1677FF;background:#EBF3FF}.quiz-options button:disabled{opacity:.6;cursor:default}
 .quiz-feedback{margin-top:16px;text-align:left;background:#e9f9ef;border:2px solid #85d7a5;border-radius:15px;padding:16px}.quiz-feedback>b{color:#167343;font-size:17px}.quiz-feedback>p{font-size:14px;line-height:1.65}.motivation-card{background:#fff5c8;border:1px solid #f3d86c;border-radius:12px;padding:12px;margin:12px 0}.motivation-card span{font-size:10px;font-weight:1000;color:#8c6200;letter-spacing:1px}.motivation-card p{margin:6px 0 0;line-height:1.55;font-weight:800;color:#574012}.quiz-feedback .yellow-btn{width:100%}
 .countdown-overlay{background:linear-gradient(135deg,#1e146fe8,#5426bfe8)}.countdown-overlay b{font-size:clamp(100px,20vw,190px);color:#ffdf48;text-shadow:0 8px 0 #a05b00,0 0 40px #fff}.countdown-overlay span{font-size:20px}.countdown-overlay small{color:#e3ddff;font-weight:900;letter-spacing:2px}
 .result-panel{border:2px solid #c9baff}.stats-grid article{background:#eeeaff;border:1px solid #d2c8ff}.stats-grid b{color:#5734c9}.stats-grid .score-stat{background:#fff2c5}.review-tab.active{background:#5935cf;border-color:#5935cf}.thank-you{background:#fff2bf;border:2px solid #ffdb62}
@@ -77,7 +77,7 @@ body{background:radial-gradient(circle at 12% 0%,#e4eaff 0,#f6f3ff 38%,#ebe7ff 1
 .quiz-feedback{background:#f0edff;border-color:#a997ff}
 .quiz-feedback>b{color:#4d2bb5}
 .quiz-feedback>p{color:#32265f}
-.quiz-options button.answer-selected{border-color:#6844d8;background:#e4ddff;color:#39208f;box-shadow:0 0 0 2px #6844d822}
+.quiz-options button.answer-selected{border-color:#0B3F9E;background:linear-gradient(180deg,#1F82FF 0%,#0E5ED6 100%);color:#FFFFFF;box-shadow:0 4px 0 #0B3F9E}
 .quiz-feedback .motivation-card{background:#fff5c8;border-color:#f3d86c}
 .play-area.is-fullscreen .hud{grid-template-columns:repeat(5,minmax(82px,1fr))}
 .play-area.is-fullscreen .hud .life-stat b{font-size:clamp(15px,2vw,23px)}
@@ -462,3 +462,26 @@ body.game-page .gt-exit{display:inline-flex;align-items:center;background:#E43F6
 @keyframes rs-fall{0%{transform:translate(0,0) rotate(0);opacity:1}100%{transform:translate(var(--drift,0),440px) rotate(var(--rot,360deg));opacity:.9}}
 @keyframes rs-shake{0%,100%{transform:none}20%{transform:translate(-6px,2px) rotate(-.4deg)}40%{transform:translate(6px,-2px) rotate(.4deg)}60%{transform:translate(-4px,1px)}80%{transform:translate(3px,-1px)}}
 @media(prefers-reduced-motion:reduce){.rs-rays,.rs-star,.rs-confetti i,.rs-burst,.rs-banner,.rs-pill,.is-celebrating .rs-card,.is-celebrating .rs-stat,.is-celebrating .rs-head p{animation:none!important}.rs-confetti{display:none}}
+
+/* ===== Modal Pesan Motivasi (Mystery Box) ===== */
+.quiz-modal .quiz-box.motivation-box{width:min(620px,100%);padding:0;overflow:hidden;background:#FFF8E8;border:4px solid #FFD52A;border-radius:20px;box-shadow:8px 8px 0 #101B35;text-align:center;color:#101B35;font-family:Rubik,Nunito,Arial,sans-serif}
+.motivation-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:14px 20px;background:#FFD52A;border-bottom:4px solid #101B35;text-align:left}
+.motivation-head__main{display:flex;align-items:center;gap:12px}
+.motivation-head__icon{display:grid;place-items:center;width:40px;height:40px;border-radius:10px;background:#101B35;color:#FFD52A;font-size:22px}
+.motivation-head h2{margin:0;font:800 clamp(18px,3vw,24px)/1 "Bricolage Grotesque",Rubik,sans-serif;color:#101B35;text-transform:uppercase}
+.motivation-head small{display:block;margin-top:3px;font:700 11px Rubik,sans-serif;letter-spacing:.08em;color:#101B35}
+.motivation-indicator{max-width:100%;padding:5px 12px;border-radius:8px;background:#101B35;color:#FFD52A;font:700 11px/1.3 Rubik,sans-serif;text-transform:uppercase;text-align:center}
+.motivation-body{display:flex;flex-direction:column;align-items:center;gap:16px;padding:20px 24px 24px;background-image:radial-gradient(rgba(22,119,255,.10) 1.5px,transparent 1.5px);background-size:16px 16px}
+.motivation-tags{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
+.motivation-tags span{padding:4px 12px;border:2px solid #101B35;border-radius:999px;font:700 11px Rubik,sans-serif;text-transform:uppercase;letter-spacing:.04em}
+.motivation-tags .tag-cyan{background:#24D8E8}
+.motivation-tags .tag-yellow{background:#FFD52A}
+.motivation-quote-panel{width:100%;padding:22px;background:#fff;border:2px solid #101B35;border-radius:14px;box-shadow:4px 4px 0 #101B35}
+.motivation-quote-panel blockquote{margin:0;font:800 clamp(17px,2.6vw,23px)/1.4 "Bricolage Grotesque",Rubik,sans-serif;color:#101B35;overflow-wrap:anywhere}
+#motivationContinue{min-width:min(100%,280px);padding:14px 26px;background:#FFD52A;color:#101B35;border:3px solid #101B35;border-radius:12px;box-shadow:4px 4px 0 #101B35;font:800 16px "Bricolage Grotesque",Rubik,sans-serif;letter-spacing:.3px;cursor:pointer}
+#motivationContinue:hover,#motivationContinue.dwell-hover{transform:translate(-1px,-2px);box-shadow:6px 6px 0 #101B35;outline:4px solid #24D8E8}
+#motivationContinue:active{transform:translate(2px,2px);box-shadow:2px 2px 0 #101B35}
+#motivationHint{color:#25304B;font-weight:500}
+
+/* ===== Kamera selalu mirror (feed utama + PIP) ===== */
+.camera-stage video,#cameraVideo,.cam-pip video{transform:scaleX(-1)!important}

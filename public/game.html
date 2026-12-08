@@ -349,11 +349,11 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
                   </p>
 
                   <!-- Tombol Switch Pill Belah Dua ARKA | LUNA -->
-                  <div role="group" aria-label="Pilih karakter Arka atau Luna" class="mt-2 w-full max-w-[260px] grid grid-cols-2 rounded-full overflow-hidden border-2 border-[#25304B]/30 shadow-[inset_0_2px_4px_rgba(255,255,255,0.35),0_4px_10px_rgba(16,27,53,0.22)]">
-                    <button type="button" data-char="male" aria-pressed="true" class="py-3 px-4 font-headline text-[18px] font-extrabold uppercase tracking-wide transition-all duration-150 bg-[#3B4664] text-white shadow-[inset_0_3px_6px_rgba(255,255,255,0.22)] focus-visible:outline-none">
+                  <div role="group" aria-label="Pilih karakter Arka atau Luna" class="mt-2 w-full max-w-[260px] grid grid-cols-2 rounded-full overflow-hidden border-2 border-[#101B35] shadow-[inset_0_2px_4px_rgba(255,255,255,0.35),0_4px_10px_rgba(16,27,53,0.22)]">
+                    <button type="button" data-char="male" aria-pressed="true" class="py-3 px-4 font-headline text-[18px] font-extrabold uppercase tracking-wide transition-all duration-150 bg-[#1677FF] text-white shadow-[inset_0_3px_6px_rgba(255,255,255,0.25)] focus-visible:outline-none">
                       ARKA
                     </button>
-                    <button type="button" data-char="female" aria-pressed="false" class="py-3 px-4 font-headline text-[18px] font-extrabold uppercase tracking-wide transition-all duration-150 bg-[#BA849E] text-white/95 hover:brightness-105 shadow-[inset_0_3px_6px_rgba(255,255,255,0.28)] focus-visible:outline-none">
+                    <button type="button" data-char="female" aria-pressed="false" class="py-3 px-4 font-headline text-[18px] font-extrabold uppercase tracking-wide transition-all duration-150 bg-white text-[#101B35] hover:bg-[#FFF0F6] shadow-[inset_0_2px_4px_rgba(16,27,53,0.08)] focus-visible:outline-none">
                       LUNA
                     </button>
                   </div>
@@ -544,8 +544,10 @@ var labelEl = $('selectedCharacterLabel'), imgEl = $('charPreviewImg');
   var current = 'male';
   var stageEl = $('cameraStage'), trackingEl = $('trackingStatus'), videoEl = $('cameraVideo');
 
-  var TAB_ON = 'py-3 px-4 font-headline text-[18px] font-extrabold uppercase tracking-wide transition-all duration-150 bg-[#3B4664] text-white shadow-[inset_0_3px_6px_rgba(255,255,255,0.22)] focus-visible:outline-none';
-  var TAB_OFF = 'py-3 px-4 font-headline text-[18px] font-extrabold uppercase tracking-wide transition-all duration-150 bg-[#BA849E] text-white/95 hover:brightness-105 shadow-[inset_0_3px_6px_rgba(255,255,255,0.28)] focus-visible:outline-none';
+  var BASE_TAB = 'py-3 px-4 font-headline text-[18px] font-extrabold uppercase tracking-wide transition-all duration-150 focus-visible:outline-none ';
+  var ARKA_ON = BASE_TAB + 'bg-[#1677FF] text-white shadow-[inset_0_3px_6px_rgba(255,255,255,0.25)]';
+  var LUNA_ON = BASE_TAB + 'bg-[#E83E8C] text-white shadow-[inset_0_3px_6px_rgba(255,255,255,0.25)]';
+  var TAB_OFF = BASE_TAB + 'bg-white text-[#101B35] hover:bg-[#F4F7FC] shadow-[inset_0_2px_4px_rgba(16,27,53,0.08)]';
 
   var META = {
     male: {
@@ -607,8 +609,13 @@ var labelEl = $('selectedCharacterLabel'), imgEl = $('charPreviewImg');
     if (descEl) descEl.textContent = info.desc;
     if (imgEl) { imgEl.src = info.img; imgEl.alt = info.alt; }
     btns.forEach(function (btn) {
-      var isSel = btn.getAttribute('data-char') === key;
-      btn.className = isSel ? TAB_ON : TAB_OFF;
+      var btnChar = btn.getAttribute('data-char');
+      var isSel = btnChar === key;
+      if (isSel) {
+        btn.className = btnChar === 'female' ? LUNA_ON : ARKA_ON;
+      } else {
+        btn.className = TAB_OFF;
+      }
       btn.setAttribute('aria-pressed', String(isSel));
     });
     if (emitEvent) window.dispatchEvent(new CustomEvent('cyber-character', { detail: key }));
@@ -711,6 +718,33 @@ var labelEl = $('selectedCharacterLabel'), imgEl = $('charPreviewImg');
               <button id="continueGame" class="yellow-btn" type="button">LANJUTKAN PERMAINAN ▶</button>
             </div>
             <small id="quizInstruction">Pilih satu jawaban. Hasil benar/salah dan pembahasan akan muncul setelah Game Over.</small>
+          </div>
+        </div>
+
+        <div class="quiz-modal motivation-modal hidden" id="motivationModal" role="dialog" aria-modal="true" aria-labelledby="motivationTitle">
+          <div class="quiz-box motivation-box">
+            <div class="quiz-top-progress" aria-hidden="true"><b id="motivationGestureBar"></b></div>
+            <div class="motivation-head">
+              <div class="motivation-head__main">
+                <span class="motivation-head__icon" aria-hidden="true">🎁</span>
+                <div>
+                  <h2 id="motivationTitle">MYSTERY BOX!</h2>
+                  <small>PESAN MOTIVASI</small>
+                </div>
+              </div>
+              <span id="motivationIndicator" class="motivation-indicator">PESAN MOTIVASI</span>
+            </div>
+            <div class="motivation-body">
+              <div class="motivation-tags">
+                <span class="tag-cyan">✨ Pesan Motivasi</span>
+                <span class="tag-yellow">⚡ +50 Poin Semangat</span>
+              </div>
+              <div class="motivation-quote-panel">
+                <blockquote id="motivationQuote"></blockquote>
+              </div>
+              <button id="motivationContinue" class="yellow-btn" type="button">▶ LANJUTKAN PERMAINAN</button>
+              <small id="motivationHint"></small>
+            </div>
           </div>
         </div>
 

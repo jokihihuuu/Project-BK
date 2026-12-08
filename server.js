@@ -6,6 +6,7 @@ const helmet = require('helmet');
 const bcrypt = require('bcryptjs');
 const db = require('./src/database');
 const adminQuizRoutes = require('./admin-quiz-routes');
+const adminMotivationRoutes = require('./admin-motivation-routes');
 
 const app = express();
 const PORT = Number(process.env.PORT) || 3000;
@@ -83,8 +84,9 @@ app.use(
   express.static(path.join(__dirname, 'node_modules', 'three', 'examples', 'jsm'))
 );
 
-/* ---------------- Routes: Admin Quiz ---------------- */
+/* ---------------- Routes: Admin Quiz & Motivations ---------------- */
 app.use('/api/admin/questions', requireAdmin, adminQuizRoutes());
+app.use('/api/admin/motivations', requireAdmin, adminMotivationRoutes());
 
 /* ---------------- Routes: Public Game & Submissions ---------------- */
 app.get('/health', (_req, res) => res.json({ ok: true }));
@@ -97,6 +99,17 @@ app.get('/api/questions', async (req, res) => {
   } catch (err) {
     console.error(err);
     return res.status(500).json({ message: 'Gagal memuat daftar pertanyaan.' });
+  }
+});
+
+app.get('/api/motivations', async (_req, res) => {
+  try {
+    res.set('Cache-Control', 'no-store');
+    const motivations = await db.getMotivations();
+    return res.json(motivations);
+  } catch (err) {
+    console.error(err);
+    return res.status(500).json({ message: 'Gagal memuat pesan motivasi.' });
   }
 });
 

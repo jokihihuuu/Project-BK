@@ -1,5 +1,8 @@
 /**
- * public/js/entities/character.js — builder karakter 3D (siswa / siswi) mengacu lembar karakter anime.
+ * public/js/entities/character.js — builder karakter 3D Arka (siswa) & Luna (siswi), mengacu arka.svg / luna.svg.
+ * REVISI: seragam SMA (bawahan & aksesori abu-abu, atasan putih), celana lebar + lipatan ujung (cuff), jam tangan Arka,
+ *         rambut Arka berjambul acak, kuncir Luna lebih tebal + ikat rambut navy, rok Luna lebih mengembang & lipit dalam,
+ *         gesper tali ransel, lencana dada (Arka & Luna), pita Luna lebih besar.
  * Rig/joint/pegas TIDAK berubah (kontrak dengan player.js dijaga).
  *
  *   const rig = buildCharacter('male'|'female', disposables[], { faceTexture, lightComp? });
@@ -22,14 +25,14 @@ export const CHARACTER_SPEC = {
   outline: { color: 0x14142B, thick: 0.02 },
   light: { comp: 0.66, depth: 0.5 },                    // comp: kompensasi cahaya dunia (tone mapping dimatikan di material)
   colors: {
-    skinF: [0xF7CFA6, 0xE5A987], skinM: [0xF2BE91, 0xD99A6E],
+    skinF: [0xFCC8AC, 0xE8A28C], skinM: [0xFBBE8C, 0xE29A70],
     earF: [0xF0B898, 0xD98F72], earM: [0xE8A87F, 0xC98562],
     shirt: [0xF4F2FF, 0xCFCDEB], sole: [0xF4F3FA, 0xCFCDEB], soleD: [0xB9B6D0, 0x8F8CAE],
-    navy: [0x1E2A6E, 0x141C4D], navyD: [0x161F52, 0x0E1438], navyHi: [0x2F45A8, 0x1E2D78],
-    skirt: [0x1E2A6E, 0x141C4D],
-    pack: [0x24337F, 0x141C4D], packD: [0x1A2561, 0x0E1438], packHi: [0x3551BA, 0x24337F],
-    hairF: [0x4B2A1D, 0x2E1912], hairM: [0x4B2A1B, 0x2E1912], hairHi: [0x9A5429, 0x6A3519],
-    gold: [0xE8A818, 0xB07C0C], belt: [0x1A1A22, 0x0E0E14], silver: [0xC9CED8, 0x9AA0B0], blue: [0x1677FF, 0x0E4DB0],
+    navy: [0x4B505C, 0x2F333C], navyD: [0x383C47, 0x22252C], navyHi: [0x7A808F, 0x555A68],      // aksen SMA: abu gelap (dasi, pita, sepatu, jam)
+    skirt: [0x8B909B, 0x5F6470], trouser: [0x8C919C, 0x5F6470], skirtBand: [0x7A7F8B, 0x4F535E], trouserHi: [0xA8ADB8, 0x7C818D],   // bawahan SMA: abu-abu
+    pack: [0x4A4F5C, 0x2C2F38], packD: [0x383C47, 0x22252C], packHi: [0x6A7080, 0x4A4F5C],
+    hairF: [0x46291F, 0x2A1A18], hairM: [0x66391F, 0x3C2116], hairHi: [0x9A5429, 0x6A3519],
+    gold: [0xE8A818, 0xB07C0C], belt: [0x1A1A22, 0x0E0E14], silver: [0xC9CED8, 0x9AA0B0], blue: [0x5B6272, 0x3C4150],
   },
   female: { headR: 0.2, jaw: 0.24, zS: 0.97, eyeTheta: 1.79, hairTheta: 1.2, shoulderX: 0.2 },
   male: { headR: 0.212, jaw: 0.12, zS: 0.96, eyeTheta: 1.92, hairTheta: 1.25, shoulderX: 0.215 },
@@ -210,8 +213,8 @@ export function buildCharacter(gender, ds, opts = {}) {
 
   /* ---- pinggul ---- */
   emit(pelvis, F
-    ? [Lv([[0, -0.07], [0.125, -0.07], [0.15, 0], [0.148, 0.1], [0, 0.1]], 'navy', { s: [1, 1, 0.72] })]
-    : [Lv([[0, -0.07], [0.145, -0.07], [0.165, 0], [0.158, 0.1], [0, 0.1]], 'navy', { s: [1, 1, 0.74] }),
+    ? [Lv([[0, -0.07], [0.125, -0.07], [0.15, 0], [0.148, 0.1], [0, 0.1]], 'skirt', { s: [1, 1, 0.72] })]
+    : [Lv([[0, -0.07], [0.145, -0.07], [0.165, 0], [0.158, 0.1], [0, 0.1]], 'trouser', { s: [1, 1, 0.74] }),
       Lv([[0.158, 0.085], [0.168, 0.09], [0.168, 0.128], [0.158, 0.133]], 'belt', { s: [1, 1, 0.74], seg: 24 }),
       // gesper logam: bingkai perak + lubang gelap + lidah
       Rb('silver', 0.066, 0.05, 0.014, 0.008, { p: [0, 0.108, -0.127], ol: 0.45 }),
@@ -228,9 +231,10 @@ export function buildCharacter(gender, ds, opts = {}) {
       Rb('soleD', 0.126, 0.012, 0.292, 0.005, { p: [0, -0.077, -0.07], ol: 0 }),            // outsole
       Sp('sole', { p: [0, -0.008, -0.06], s: [0.062, 0.054, 0.132], w: 20 }),               // badan atas
       Sp('sole', { p: [0, -0.03, -0.15], s: [0.058, 0.042, 0.068] }),                        // ujung (toe cap)
+      Sp('navy', { p: [0, -0.034, -0.205], s: [0.05, 0.034, 0.026], ol: 0.35 }),              // bumper ujung navy
       Sp('navy', { p: [0, -0.012, 0.052], s: [0.062, 0.05, 0.042], ol: 0.6 }),               // tumit (heel counter)
-      Sp('navy', { p: [0.056, -0.018, -0.045], s: [0.014, 0.036, 0.08], ol: 0.3 }),           // panel samping
-      Sp('navy', { p: [-0.056, -0.018, -0.045], s: [0.014, 0.036, 0.08], ol: 0.3 }),
+      Sp('navy', { p: [0.056, -0.012, -0.05], s: [0.014, 0.044, 0.1], r: [0.18, 0, 0], ol: 0.3 }),           // panel samping (swoosh)
+      Sp('navy', { p: [-0.056, -0.012, -0.05], s: [0.014, 0.044, 0.1], r: [0.18, 0, 0], ol: 0.3 }),
       Lv([[0.05, -0.012], [0.066, -0.006], [0.066, 0.03], [0.052, 0.036]], 'navy', { p: [0, 0.0, 0.016], seg: 16, ol: 0.5 }),   // kerah pergelangan
       Rb('sole', 0.05, 0.075, 0.016, 0.006, { p: [0, 0.03, -0.045], r: [-0.55, 0, 0], ol: 0.45 }),  // lidah sepatu
       Rb('navy', 0.044, 0.02, 0.014, 0.005, { p: [0, 0.062, -0.058], r: [-0.55, 0, 0], ol: 0.4 })];
@@ -244,11 +248,11 @@ export function buildCharacter(gender, ds, opts = {}) {
 
   /* ---- kaki ---- */
   const trouserMod = (a, t) => 1 + 0.03 * Math.exp(-Math.pow(a - Math.PI, 2) / 0.02) + (t < 0.4 ? 0.016 * (1 - t / 0.4) * Math.sin(6 * a + 1) : 0);
-  const MP_HIP = [[0, -0.38], [0.102, -0.38], [0.108, -0.2], [0.114, -0.04], [0.108, 0.03], [0, 0.04]];
-  const MP_KNEE = [[0.09, -0.405], [0.114, -0.4], [0.109, -0.372], [0.098, -0.3], [0.1, -0.15], [0.102, 0], [0, 0.01]];
+  const MP_HIP = [[0, -0.38], [0.116, -0.38], [0.114, -0.2], [0.116, -0.04], [0.108, 0.03], [0, 0.04]];
+  const MP_KNEE = [[0.118, -0.41], [0.13, -0.405], [0.122, -0.372], [0.108, -0.3], [0.104, -0.15], [0.104, 0], [0, 0.01]];
   const strip = (prof, y0, y1, sx) => {                  // jahitan samping celana (biru terang)
     const path = []; for (let i = 0; i <= 7; i++) { const y = lerp(y0, y1, i / 7); path.push(V(sx * (rAt(prof, y) + 0.001), y, 0)); }
-    return Sw('navyHi', path, () => 0.006, () => 0.004, (p, o) => o.set(sx, 0, 0), { sides: 6, ol: 0 });
+    return Sw('trouserHi', path, () => 0.006, () => 0.004, (p, o) => o.set(sx, 0, 0), { sides: 6, ol: 0 });
   };
   const leg = sx => {
     const hip = P(pelvis, sx * 0.1, 0, 0), knee = P(hip, 0, -LU, 0), ankle = P(knee, 0, -LL, 0);
@@ -262,9 +266,12 @@ export function buildCharacter(gender, ds, opts = {}) {
         Lv([[0.069, -0.215], [0.073, -0.217], [0.073, -0.222], [0.069, -0.224]], 'sole', { seg: 16, ol: 0.2 }),
         Lv([[0.067, -0.235], [0.071, -0.237], [0.071, -0.242], [0.067, -0.244]], 'sole', { seg: 16, ol: 0.2 })]);
     } else {
-      emit(hip, [Lv(MP_HIP, 'navy', { s: [1, 1, 0.92], seg: 28, mod: trouserMod }), Sp('navy', { s: 0.108, ol: 0.5 }), strip(MP_HIP, -0.37, 0.0, sx)]);
-      emit(knee, [Sp('navy', { s: [0.102, 0.1, 0.095], ol: 0.5 }),
-        Lv(MP_KNEE, 'navy', { s: [1, 1, 0.95], seg: 28, mod: trouserMod }), strip(MP_KNEE, -0.385, -0.02, sx)]);
+      emit(hip, [Lv(MP_HIP, 'trouser', { s: [1, 1, 0.92], seg: 28, mod: trouserMod }), Sp('trouser', { s: 0.11, ol: 0.5 }), strip(MP_HIP, -0.37, 0.0, sx)]);
+      emit(knee, [Sp('trouser', { s: [0.106, 0.1, 0.099], ol: 0.5 }),
+        Lv(MP_KNEE, 'trouser', { s: [1, 1, 0.95], seg: 28, mod: trouserMod }), strip(MP_KNEE, -0.385, -0.02, sx),
+        // lipatan ujung celana (cuff) + lipatan kain di atasnya
+        Lv([[0.122, -0.418], [0.14, -0.412], [0.142, -0.37], [0.126, -0.366]], 'trouser', { s: [1, 1, 0.95], seg: 28, mod: trouserMod, ol: 0.6 }),
+        Lv([[0.128, -0.375], [0.136, -0.372], [0.136, -0.368], [0.126, -0.364]], 'trouserHi', { s: [1, 1, 0.95], seg: 28, ol: 0 })]);
     }
     emit(ankle, shoe());
     return { hip, knee, ankle };
@@ -295,6 +302,10 @@ export function buildCharacter(gender, ds, opts = {}) {
   const torsoParts = [
     Lv(TP, 'shirt', { s: [1, 1, TZ], seg: 28 }),
     strap(-1), strap(1)];
+  for (const sx of [-1, 1]) {                                                            // gesper perak pada tali bahu
+    const xs = F ? 0.135 : 0.145, bk = placeOn(sx * xs, 0.27, 0.03);
+    torsoParts.push(Rb('silver', 0.042, 0.036, 0.014, 0.005, { p: bk.p, r: [0, bk.ry, 0], ol: 0.4 }), Rb('packD', 0.026, 0.02, 0.016, 0.004, { p: [bk.p[0], bk.p[1], bk.p[2] - 0.003], r: [0, bk.ry, 0], ol: 0 }));
+  }
   // placket + kancing
   { const x = 0; for (const y of [0.34, 0.26, 0.18, 0.1]) torsoParts.push(Sp('shirt', { p: [x, y, surfZ(0, y) - 0.003], s: [0.011, 0.011, 0.006], ol: 0.3 })); }
   torsoParts.push(Rb('shirt', 0.004, 0.46, 0.004, 0.0015, { p: [0.0, 0.2, surfZ(0, 0.2) - 0.0015], ol: 0 }));
@@ -320,6 +331,10 @@ export function buildCharacter(gender, ds, opts = {}) {
     emit(wr, [Sp('skin', { p: [0, -0.05, 0], s: [0.052, 0.06, 0.056], w: 14 }),                     // telapak
       Sp('skin', { p: [0, -0.095, -0.012], s: [0.046, 0.034, 0.04], w: 14, ol: 0.5 }),               // jari (kepalan)
       Sp('skin', { p: [sx * 0.004, -0.04, -0.05], s: [0.02, 0.03, 0.022], ol: 0.5 })]);              // ibu jari
+    if (!F && sx === -1) emit(wr, [                                                                // jam tangan digital (lengan kiri)
+      Lv([[0.041, -0.012], [0.048, -0.008], [0.048, 0.04], [0.042, 0.044]], 'navyD', { seg: 16, ol: 0.5 }),
+      Rb('navyD', 0.03, 0.04, 0.05, 0.009, { p: [-0.05, 0.016, 0], ol: 0.5 }),
+      Rb('navyHi', 0.006, 0.026, 0.036, 0.003, { p: [-0.0565, 0.016, 0], ol: 0 })]);
     return { sh, el, wr };
   };
   const armL = arm(-1), armR = arm(1);
@@ -379,11 +394,12 @@ export function buildCharacter(gender, ds, opts = {}) {
 
     // kuncir kuda tinggi, bervolume & bergelombang: busur tetap + 3 ruas berpegas
     const root = P(hair, 0, R * 0.68, R * 0.8, 'YXZ'); let parent;
-    const rad = [0.088, 0.082, 0.068], lens = [0.2, 0.19, 0.17];
+    const rad = [0.096, 0.09, 0.074], lens = [0.21, 0.2, 0.18];
     const outRef = (p, o) => { o.set(p.x, 0, p.z); if (o.lengthSq() < 1e-8) o.set(0, 0, 1); o.normalize(); };
     const arch = [];
     for (const dx of [0, -0.034, 0.034]) arch.push(Sw('hair', [V(dx * 0.4, -0.03, -0.005), V(dx * 0.7, 0.025, 0.04), V(dx, 0.055, 0.1), V(dx, 0.055, 0.125)], () => 0.05, () => 0.042, (p, o) => o.set(0, 1, 0.3).normalize(), { sides: 9, ol: 0.6 }));
-    emit(root, [Sp('hair', { p: [0, -0.01, 0], s: 0.075, ol: 0.6 }), Lv([[0.07, -0.03], [0.086, -0.02], [0.086, 0.016], [0.072, 0.024]], 'gold', { seg: 14, ol: 0.55 }), ...arch]);
+    emit(root, [Sp('hair', { p: [0, -0.01, 0], s: 0.075, ol: 0.6 }), Lv([[0.07, -0.03], [0.094, -0.024], [0.098, 0.004], [0.09, 0.03], [0.072, 0.03]], 'navy', { seg: 16, ol: 0.55, mod: (a) => 1 + 0.05 * Math.sin(a * 7) }),
+      Sp('navyHi', { p: [0, 0.006, -0.082], s: [0.03, 0.012, 0.008], ol: 0 }), ...arch]);
     parent = P(root, 0, 0.055, 0.125, 'YXZ');
     for (let i = 0; i < 3; i++) {
       const seg = P(parent, 0, i ? -lens[i - 1] : 0, 0, 'YXZ'), l = lens[i], r = rad[i], parts = [];
@@ -414,6 +430,13 @@ export function buildCharacter(gender, ds, opts = {}) {
       hp.push(lock([az, 0.88, 1.12], [az + 0.12, nearEar ? 0.62 : 0.25, 1.21], [az + 0.05, nearEar ? 0.4 : -0.22 - 0.22 * rnd(), 1.17 + 0.06 * rnd()], 0.052));
     }
     for (const s of [-1, 1]) hp.push(lock([s * 1.22, 0.32, 1.08], [s * 1.2, 0.0, 1.1], [s * 1.13, -0.3, 1.08], 0.03));      // cambang pendek
+    for (const s of [-1, 1]) hp.push(lock([s * 1.34, 0.55, 1.1], [s * 1.36, 0.3, 1.13], [s * 1.32, -0.02, 1.1], 0.026));     // cambang depan telinga
+    // jambul acak-acakan mencuat ke atas/depan (sesuai arka.svg)
+    [[-0.75, 0.5, 0.05], [-0.35, 0.42, 0.058], [0.05, 0.3, 0.06], [0.45, 0.4, 0.056], [0.8, 0.55, 0.05], [-0.1, -0.5, 0.05]].forEach(([az, dz, w], i) => {
+      const d = i % 2 ? 1 : -1;
+      hp.push(lock([az, 1.22, 1.14], [az + dz * 0.2, 1.4, 1.38], [az + dz * 0.45 * d, 1.28 - 0.1 * i / 6, 1.62 + 0.05 * (i % 3)], w, 'hair', { ol: 0.6, th: 0.9 }));
+    });
+    hp.push(lock([-0.25, 1.15, 1.12], [-0.12, 1.0, 1.28], [0.05, 0.72, 1.3], 0.06, 'hairHi', { ol: 0 }));                   // helai poni tengah (mencuat)
     // highlight hangat
     for (const [a, e0, e1, w] of [[-0.5, 1.3, 0.85, 0.022], [0.15, 1.3, 0.8, 0.024], [0.8, 1.2, 0.72, 0.022], [2.4, 1.2, 0.8, 0.022], [3.6, 1.25, 0.82, 0.022], [5.3, 1.2, 0.75, 0.02]])
       hp.push(lock([a, e0, 1.16], [a + 0.1, (e0 + e1) / 2, 1.28], [a + 0.24, e1, 1.305], w, 'hairHi', { ol: 0 }));
@@ -441,24 +464,26 @@ export function buildCharacter(gender, ds, opts = {}) {
   const tie = P(torso, 0, tieY, tieZ);
   if (F) {
     const wing = sx => [
-      Sp('navy', { p: [sx * 0.085, 0.002, 0.004], s: [0.082, 0.052, 0.022], r: [0, 0, -sx * 0.14], ol: 0.6 }),
-      Sp('navyHi', { p: [sx * 0.09, 0.012, -0.012], s: [0.05, 0.016, 0.006], r: [0, 0, -sx * 0.2], ol: 0 }),     // lipatan terang
-      Sp('navyD', { p: [sx * 0.07, -0.01, -0.014], s: [0.045, 0.02, 0.006], r: [0, 0, -sx * 0.1], ol: 0 })];     // lipatan gelap
+      Sp('navy', { p: [sx * 0.098, 0.002, 0.004], s: [0.094, 0.06, 0.024], r: [0, 0, -sx * 0.14], ol: 0.6 }),
+      Sp('navyHi', { p: [sx * 0.104, 0.014, -0.014], s: [0.058, 0.018, 0.006], r: [0, 0, -sx * 0.2], ol: 0 }),     // lipatan terang
+      Sp('navyD', { p: [sx * 0.08, -0.012, -0.014], s: [0.05, 0.022, 0.006], r: [0, 0, -sx * 0.1], ol: 0 })];     // lipatan gelap
     const tail = sx => Sw('navy', [V(sx * 0.016, -0.015, 0), V(sx * 0.03, -0.065, 0.004), V(sx * 0.052, -0.125, 0.012)], u => 0.02 + 0.014 * u, () => 0.007, (p, o) => o.set(0, 0, -1), { sides: 6, ol: 0.5 });
     emit(tie, [Rb('navy', 0.05, 0.05, 0.034, 0.015, { p: [0, 0, -0.002], ol: 0.6 }), ...wing(-1), ...wing(1), tail(-1), tail(1)]);
   } else {
     const path = [], N = 10; for (let i = 0; i <= N; i++) { const t = i / N, y = tieY - 0.03 - 0.3 * t; path.push(V(0, y - tieY, surfZ(0, y) - tieZ - 0.012)); }
     emit(tie, [Sp('navy', { s: [0.042, 0.036, 0.032], ol: 0.6 }), Sp('navyHi', { p: [-0.012, 0.006, -0.026], s: [0.012, 0.014, 0.006], ol: 0 }),
       Sw('navy', path, u => (u < 0.82 ? lerp(0.016, 0.04, u / 0.82) : lerp(0.04, 0.003, (u - 0.82) / 0.18)), () => 0.009, (p, o) => o.set(0, 0, -1), { sides: 8, ol: 0.55 })]);
-    // lencana saku di dada kiri (−X): perisai kuning, aksen biru, alas gelap sebagai garis tepi
-    const sh = new THREE.Shape(); sh.moveTo(-0.5, 0.5); sh.lineTo(0.5, 0.5); sh.lineTo(0.5, 0.0); sh.quadraticCurveTo(0.5, -0.3, 0, -0.55); sh.quadraticCurveTo(-0.5, -0.3, -0.5, 0); sh.closePath();
-    const shield = (sx_, sy_, sz_) => new THREE.ExtrudeGeometry(sh, { depth: 1, bevelEnabled: false, curveSegments: 8 }).scale(sx_, sy_, sz_);
-    const bp = placeOn(-0.078, 0.275, 0.001);
+  }
+  {
+    // lencana dada kiri (−X): perisai kuning, aksen biru, alas gelap sebagai garis tepi (Luna: lebih kecil)
+    const bs = F ? 0.7 : 1, sh = new THREE.Shape(); sh.moveTo(-0.5, 0.5); sh.lineTo(0.5, 0.5); sh.lineTo(0.5, 0.0); sh.quadraticCurveTo(0.5, -0.3, 0, -0.55); sh.quadraticCurveTo(-0.5, -0.3, -0.5, 0); sh.closePath();
+    const shield = (sx_, sy_, sz_) => new THREE.ExtrudeGeometry(sh, { depth: 1, bevelEnabled: false, curveSegments: 8 }).scale(sx_ * bs, sy_ * bs, sz_);
+    const bp = placeOn(F ? -0.092 : -0.078, F ? 0.3 : 0.275, 0.001);
     emit(torso, [
       { geo: place(shield(0.062, 0.07, 0.006), { p: [bp.p[0], bp.p[1] + 0.004, bp.p[2] + 0.002], r: [0, bp.ry, 0] }), key: 'belt', ol: 0 },
       { geo: place(shield(0.052, 0.06, 0.008), { p: [bp.p[0], bp.p[1] + 0.003, bp.p[2] - 0.002], r: [0, bp.ry, 0] }), key: 'gold', ol: 0 },
       { geo: place(shield(0.028, 0.034, 0.008), { p: [bp.p[0], bp.p[1] - 0.001, bp.p[2] - 0.006], r: [0, bp.ry, 0] }), key: 'blue', ol: 0 },
-      Sp('gold', { p: [bp.p[0], bp.p[1] + 0.006, bp.p[2] - 0.012], s: [0.009, 0.009, 0.004], ol: 0 })]);
+      Sp('gold', { p: [bp.p[0], bp.p[1] + 0.006, bp.p[2] - 0.012], s: [0.009 * bs, 0.009 * bs, 0.004], ol: 0 })]);
   }
 
   /* ---- rok lipit: lipatan tajam menguat ke arah hem, hem bergelombang, dua sisi ---- */
@@ -466,12 +491,12 @@ export function buildCharacter(gender, ds, opts = {}) {
   if (F) {
     skirt = P(pelvis, 0, 0.03, 0);
     const N = 18, tri = x => (2 / Math.PI) * Math.asin(Math.sin(x));
-    const pleat = (a, t) => { const v = tri(a * N), w = Math.pow(1 - t, 1.1); return 1 + 0.085 * w * Math.sign(v) * Math.pow(Math.abs(v), 0.7); };
+    const pleat = (a, t) => { const v = tri(a * N), w = Math.pow(1 - t, 1.1); return 1 + 0.105 * w * Math.sign(v) * Math.pow(Math.abs(v), 0.7); };
     const hemY = (a, t) => -0.014 * Math.pow(1 - t, 3) * (0.5 + 0.5 * Math.sin(N * a + 1));
     emit(skirt, [
-      Lv([[0.28, -0.208], [0.268, -0.18], [0.24, -0.13], [0.205, -0.07], [0.172, -0.01], [0.158, 0.04]], 'skirt', { s: [1, 1, 0.9], seg: 72, mod: pleat, modY: hemY }),
-      Lv([[0.27, -0.214], [0.286, -0.212], [0.288, -0.2], [0.275, -0.197]], 'skirt', { s: [1, 1, 0.9], seg: 72, mod: a => pleat(a, 0), modY: a => hemY(a, 0), ol: 0.8 }),
-      Lv([[0.152, 0.0], [0.162, 0.01], [0.162, 0.085], [0.152, 0.09]], 'navyD', { s: [1, 1, 0.78], seg: 28, ol: 0.6 })]);
+      Lv([[0.335, -0.232], [0.322, -0.2], [0.288, -0.14], [0.242, -0.075], [0.205, -0.01], [0.164, 0.04]], 'skirt', { s: [1, 1, 0.9], seg: 72, mod: pleat, modY: hemY }),
+      Lv([[0.325, -0.238], [0.342, -0.236], [0.345, -0.222], [0.33, -0.218]], 'skirt', { s: [1, 1, 0.9], seg: 72, mod: a => pleat(a, 0), modY: a => hemY(a, 0), ol: 0.8 }),
+      Lv([[0.156, -0.006], [0.168, 0.004], [0.168, 0.1], [0.156, 0.104]], 'skirtBand', { s: [1, 1, 0.78], seg: 28, ol: 0.6 })]);
   }
 
   return { cm, pelvis, torso, neck, head, hair, face, faceMat, faces, pack, tie, skirt, pony,

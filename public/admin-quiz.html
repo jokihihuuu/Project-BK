@@ -146,9 +146,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
     <header class="sticky top-0 z-40 bg-deep-navy text-light-on-primary border-b-4 border-comic-yellow halftone-dark">
       <div class="max-w-7xl mx-auto px-gutter-md md:px-page-margin py-gutter-md flex flex-wrap items-center justify-between gap-gutter-sm">
         <div class="flex items-center gap-gutter-sm min-w-0">
-          <span class="inline-flex items-center justify-center w-9 h-9 md:w-10 md:h-10 bg-comic-yellow text-on-comic-yellow border-2 border-deep-navy rounded-md font-headline text-title-lg md:text-headline-md shrink-0 comic-shadow -rotate-2">
-            C.
-          </span>
+          <img src="/favicon.svg" alt="Logo Cyber Smart Run" width="36" height="36" class="w-9 h-9 rounded-md shrink-0 object-contain block">
           <div class="flex flex-wrap items-center gap-2">
             <span class="font-headline text-label-lg md:text-headline-md uppercase tracking-tight text-light-on-primary">
               CYBER SMART <span class="text-comic-yellow italic">RUN</span>
@@ -169,13 +167,26 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
             <span class="material-symbols-outlined text-label-lg" aria-hidden="true">add</span>
             <span>SOAL BARU</span>
           </button>
+
+          <button id="new-motivation-btn" type="button" class="hidden inline-flex items-center gap-1.5 bg-cyan-accent text-deep-navy border-2 border-deep-navy rounded-md px-4 py-2 font-label text-label-sm font-bold uppercase comic-shadow comic-shadow-hover transition-transform duration-state-change whitespace-nowrap">
+            <span class="material-symbols-outlined text-label-lg" aria-hidden="true">add</span>
+            <span>MOTIVASI BARU</span>
+          </button>
         </div>
       </div>
     </header>
 
     <!-- SPLIT-SCREEN MAIN CONTENT (55% LEFT / 45% RIGHT ON DESKTOP) -->
     <main class="flex-1 py-gutter-lg md:py-gutter-xl px-gutter-md md:px-page-margin">
-      <div class="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-[55fr_45fr] gap-gutter-lg items-start">
+      <div class="max-w-7xl mx-auto mb-gutter-lg flex flex-wrap gap-gutter-sm" role="tablist">
+        <button id="tab-btn-questions" type="button" role="tab" aria-selected="true" class="inline-flex items-center gap-2 bg-comic-yellow text-deep-navy border-2 border-deep-navy rounded-md px-5 py-2.5 font-label text-label-sm font-bold uppercase comic-shadow comic-shadow-hover transition-transform duration-state-change">
+          <span class="material-symbols-outlined text-label-lg" aria-hidden="true">quiz</span><span>PERTANYAAN (PILIHAN GANDA)</span>
+        </button>
+        <button id="tab-btn-motivations" type="button" role="tab" aria-selected="false" class="inline-flex items-center gap-2 bg-light-surface-variant text-deep-navy border-2 border-deep-navy rounded-md px-5 py-2.5 font-label text-label-sm font-bold uppercase comic-shadow comic-shadow-hover transition-transform duration-state-change">
+          <span class="material-symbols-outlined text-label-lg" aria-hidden="true">auto_awesome</span><span>PESAN MOTIVASI</span>
+        </button>
+      </div>
+      <div id="tab-questions" class="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-[55fr_45fr] gap-gutter-lg items-start">
 
         <!-- LEFT PANEL (55%): COMPACT SEARCHABLE QUIZ LIST -->
         <section aria-label="Daftar soal kuis" class="bg-light-surface-variant border-4 border-deep-navy rounded-xl comic-shadow-lg overflow-hidden">
@@ -310,7 +321,60 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
             </div>
           </form>
         </aside>
+      </div>
 
+      <div id="tab-motivations" class="hidden max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-[55fr_45fr] gap-gutter-lg items-start">
+        <section aria-label="Daftar pesan motivasi" class="bg-light-surface-variant border-4 border-deep-navy rounded-xl comic-shadow-lg overflow-hidden">
+          <div class="bg-electric-blue text-white px-gutter-lg py-gutter-md border-b-4 border-deep-navy flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <span class="material-symbols-outlined text-title-lg text-comic-yellow" aria-hidden="true">auto_awesome</span>
+              <h1 class="font-headline text-title-lg uppercase tracking-tight">DAFTAR PESAN MOTIVASI</h1>
+            </div>
+            <span class="inline-block bg-comic-yellow text-on-comic-yellow border-2 border-deep-navy rounded-sm px-2.5 py-0.5 font-label text-label-sm font-bold uppercase tabular-nums rotate-1"><span id="m-list-count">0</span> ITEM</span>
+          </div>
+          <div class="p-gutter-md border-b-4 border-deep-navy bg-light-primary-container/50 grid grid-cols-1 sm:grid-cols-2 gap-gutter-sm">
+            <input id="m-search-input" type="search" aria-label="Cari pesan motivasi" placeholder="Cari kata kunci / ID (#M01)..." class="bg-light-surface-variant text-deep-navy border-2 border-deep-navy rounded-md px-3.5 py-2 font-body text-body-md comic-shadow focus:outline-none focus:ring-2 focus:ring-electric-blue">
+            <select id="m-filter-indicator" aria-label="Filter indikator" class="bg-light-surface-variant text-deep-navy border-2 border-deep-navy rounded-md px-3.5 py-2 font-body text-body-md comic-shadow focus:outline-none focus:ring-2 focus:ring-electric-blue"></select>
+          </div>
+          <p id="m-quota-note" class="px-gutter-md py-gutter-sm border-b-4 border-deep-navy bg-light-secondary-container font-label text-label-sm font-bold text-deep-navy" role="status">Memuat pesan motivasi…</p>
+          <div id="m-list-container" class="divide-y-4 divide-deep-navy"></div>
+        </section>
+
+        <aside aria-label="Editor pesan motivasi" class="relative bg-light-surface-variant border-4 border-deep-navy rounded-xl comic-shadow-lg overflow-hidden lg:sticky lg:top-24">
+          <div class="bg-cyan-accent text-deep-navy border-b-4 border-deep-navy px-gutter-lg py-gutter-md flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <span class="material-symbols-outlined text-title-lg" aria-hidden="true">format_quote</span>
+              <h2 class="font-headline text-title-lg uppercase tracking-tight">MOTIVATION EDITOR</h2>
+            </div>
+            <span id="m-editor-mode-badge" class="inline-block bg-deep-navy text-comic-yellow border-2 border-deep-navy rounded-sm px-2.5 py-0.5 font-label text-label-sm font-bold uppercase -rotate-2">MEMUAT…</span>
+          </div>
+          <form id="m-editor-form" class="p-gutter-lg flex flex-col gap-gutter-md">
+            <input type="hidden" id="m-editor-id" value="">
+            <div class="flex flex-col gap-1.5">
+              <label for="m-editor-indicator" class="font-label text-label-sm font-bold uppercase text-deep-navy">Indikator BK</label>
+              <select id="m-editor-indicator" class="bg-light-surface text-deep-navy border-2 border-deep-navy rounded-md px-3.5 py-2 font-body text-body-md focus:outline-none focus:ring-2 focus:ring-electric-blue"></select>
+            </div>
+            <div class="flex flex-col gap-1.5">
+              <div class="flex items-center justify-between">
+                <label for="m-editor-message" class="font-label text-label-sm font-bold uppercase text-deep-navy">Pesan Motivasi</label>
+                <span id="m-char-count" class="font-label text-label-sm font-bold text-light-on-surface-variant tabular-nums">0/300</span>
+              </div>
+              <textarea id="m-editor-message" rows="4" maxlength="300" class="bg-light-surface text-deep-navy border-2 border-deep-navy rounded-md px-3.5 py-2.5 font-body text-body-md focus:outline-none focus:ring-2 focus:ring-electric-blue"></textarea>
+            </div>
+            <div class="rounded-xl border-2 border-deep-navy bg-comic-yellow/40 p-gutter-md">
+              <p class="font-label text-label-sm font-bold uppercase text-deep-navy mb-2">Pratinjau di game</p>
+              <span id="m-preview-indicator" class="inline-block bg-deep-navy text-comic-yellow rounded-md px-2.5 py-1 font-label text-label-sm font-bold uppercase">—</span>
+              <blockquote id="m-preview-message" class="mt-2 bg-light-surface-variant border-2 border-deep-navy rounded-lg p-3 font-headline font-extrabold text-body-md text-deep-navy comic-shadow">—</blockquote>
+            </div>
+            <div id="m-editor-status" class="hidden bg-cyan-accent text-deep-navy border-2 border-deep-navy rounded-md px-3.5 py-2 font-label text-label-sm font-bold text-center" role="status"></div>
+            <div class="flex flex-wrap items-center justify-end gap-gutter-sm border-t-2 border-deep-navy pt-gutter-md">
+              <button id="m-cancel-btn" type="button" class="bg-light-surface-variant text-deep-navy border-2 border-deep-navy rounded-md px-4 py-2.5 font-label text-label-sm font-bold uppercase comic-shadow comic-shadow-hover transition-transform duration-state-change">BATAL</button>
+              <button type="submit" class="inline-flex items-center gap-1.5 bg-comic-yellow text-on-comic-yellow border-2 border-deep-navy rounded-md px-5 py-2.5 font-label text-label-sm font-bold uppercase comic-shadow comic-shadow-hover transition-transform duration-state-change">
+                <span class="material-symbols-outlined text-label-lg" aria-hidden="true">save</span><span>SIMPAN</span>
+              </button>
+            </div>
+          </form>
+        </aside>
       </div>
     </main>
 
@@ -318,5 +382,6 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
 
   <script src="/js/popup.js"></script>
   <script src="/js/admin-quiz.js"></script>
+  <script src="/js/admin-motivation.js"></script>
 
 </body></html>

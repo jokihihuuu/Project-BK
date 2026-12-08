@@ -164,6 +164,26 @@ const questionBank = [
   }
 ];
 
+const motivationBank = [
+  { indicator: 'Berpikir Kritis Sebelum Menyebarkan Informasi', message: 'Jempolmu lebih cepat dari pikirmu? Berhenti 5 detik, cek sumbernya, baru bagikan kalau memang benar!' },
+  { indicator: 'Tidak Menyebarkan Hoaks atau Berita Palsu', message: 'Satu klik bagikan bisa membuat kabar palsu menyebar ke ribuan orang. Jadilah pemutus rantai hoaks.' },
+  { indicator: 'Menggunakan Bahasa yang Baik dan Sopan dalam Berkomentar', message: 'Komentar baik bisa menguatkan seseorang hari ini. Pilih kata yang membangun, bukan yang melukai.' },
+  { indicator: 'Menolak Perundungan (Cyberbullying) dan Menghina', message: 'Diam melihat perundungan sama dengan memberi ruang. Berani menegur, berani peduli.' },
+  { indicator: 'Menjaga Privasi dan Keamanan Akun Digital', message: 'Kata sandi dan data pribadimu seperti kunci rumah. Jangan dibagikan sembarangan!' },
+  { indicator: 'Menyadari Dampak Postingan terhadap Orang Lain', message: 'Sebelum posting, tanyakan: apakah ini membuat orang lain nyaman? Jejak digital itu abadi.' },
+  { indicator: 'Menghindari dan Menolak Konten Negatif', message: 'Kamu berhak menggulir pergi dari konten yang merusak suasana hatimu. Pilih yang menyehatkan pikiran.' },
+  { indicator: 'Menggunakan Media Sosial untuk Tujuan Positif', message: 'Media sosial bisa jadi panggung karya, bukan hanya panggung drama. Bagikan hal yang bermanfaat!' },
+  { indicator: 'Mengatur Waktu Penggunaan Media Sosial secara Bijak', message: 'Kamu yang memegang kendali atas waktumu, bukan layar ponselmu. Atur jeda, nikmati dunia nyata.' }
+];
+
+function seedMotivations() {
+  return motivationBank.map((m, i) => ({ id: 201 + i, indicator: m.indicator, message: m.message }));
+}
+
+function normalizeMotivation(row) {
+  return { id: Number(row.id), indicator: row.indicator, message: row.message };
+}
+
 const usePostgres = Boolean(process.env.DATABASE_URL && process.env.DATABASE_URL.trim());
 
 let pool = null;
@@ -232,6 +252,8 @@ function loadJsonStore() {
       questions: questionBank,
       submissions: [],
       answers: [],
+      motivations: seedMotivations(),
+      nextMotivationId: 210,
       nextQuestionId: 113,
       nextSubmissionId: 1,
       nextAnswerId: 1
@@ -245,6 +267,10 @@ function loadJsonStore() {
     questions: Array.isArray(raw.questions) && raw.questions.length ? raw.questions : questionBank,
     submissions: Array.isArray(raw.submissions) ? raw.submissions : [],
     answers: Array.isArray(raw.answers) ? raw.answers : [],
+    motivations: Array.isArray(raw.motivations) ? raw.motivations : seedMotivations(),
+    nextMotivationId: raw.nextMotivationId || (Array.isArray(raw.motivations)
+      ? raw.motivations.reduce((m, x) => Math.max(m, Number(x.id) || 0), 200) + 1
+      : 210),
     nextQuestionId: raw.nextQuestionId || ((raw.questions?.length || 0) + 1),
     nextSubmissionId: raw.nextSubmissionId || ((raw.submissions?.length || 0) + 1),
     nextAnswerId: raw.nextAnswerId || ((raw.answers?.length || 0) + 1)
@@ -310,6 +336,20 @@ async function init() {
            ON CONFLICT (id) DO NOTHING`,
           [q.id, q.prompt, q.category, JSON.stringify(q.options), q.correct_option, q.explanation, q.motivation]
         );
+      }
+    }
+    const motTable = await pool.query("SELECT to_regclass('public.motivations') AS t");
+    const motExisted = Boolean(motTable.rows[0]?.t);
+    await pool.query(`
+      CREATE TABLE IF NOT EXISTS motivations (
+        id SERIAL PRIMARY KEY,
+        indicator TEXT NOT NULL,
+        message TEXT NOT NULL
+      );
+    `);
+    if (!motExisted) {
+      for (const m of motivationBank) {
+        await pool.query('INSERT INTO motivations (indicator, message) VALUES ($1, $2)', [m.indicator, m.message]);
       }
     }
     console.log('Terhubung ke database PostgreSQL (Neon).');
@@ -730,6 +770,71 @@ async function deleteQuestion(id) {
   return { status: 200, ok: true };
 }
 
+function cleanMot({ indicator, message }) {
+  return {
+    indicator: String(indicator || '').trim().slice(0, 120),
+    message: String(message || '').trim().slice(0, 300)
+  };
+}
+
+async function getMotivations() {
+  if (usePostgres) {
+    const { rows } = await pool.query('SELECT id, indicator, message FROM motivations ORDER BY id');
+    return rows.map(normalizeMotivation);
+  }
+  return [...store.motivations].sort((a, b) => a.id - b.id).map(normalizeMotivation);
+}
+
+async function createMotivation(data) {
+  const v = cleanMot(data);
+  if (usePostgres) {
+    const { rows } = await pool.query(
+      'INSERT INTO motivations (indicator, message) VALUES ($1, $2) RETURNING id, indicator, message',
+      [v.indicator, v.message]
+    );
+    return normalizeMotivation(rows[0]);
+  }
+  const maxId = store.motivations.reduce((m, x) => Math.max(m, Number(x.id) || 0), 200);
+  const id = Math.max(store.nextMotivationId || 0, maxId + 1);
+  store.nextMotivationId = id + 1;
+  const rec = { id, ...v };
+  store.motivations.push(rec);
+  saveJsonStore();
+  return normalizeMotivation(rec);
+}
+
+async function updateMotivation(id, data) {
+  const numId = Number(id);
+  if (!Number.isInteger(numId) || numId <= 0) return null;
+  const v = cleanMot(data);
+  if (usePostgres) {
+    const { rows } = await pool.query(
+      'UPDATE motivations SET indicator = $1, message = $2 WHERE id = $3 RETURNING id, indicator, message',
+      [v.indicator, v.message, numId]
+    );
+    return rows.length ? normalizeMotivation(rows[0]) : null;
+  }
+  const idx = store.motivations.findIndex((m) => Number(m.id) === numId);
+  if (idx === -1) return null;
+  store.motivations[idx] = { ...store.motivations[idx], ...v, id: numId };
+  saveJsonStore();
+  return normalizeMotivation(store.motivations[idx]);
+}
+
+async function deleteMotivation(id) {
+  const numId = Number(id);
+  if (!Number.isInteger(numId) || numId <= 0) return { status: 400, message: 'ID motivasi tidak valid.' };
+  if (usePostgres) {
+    const res = await pool.query('DELETE FROM motivations WHERE id = $1', [numId]);
+    return res.rowCount ? { status: 200, ok: true } : { status: 404, message: 'Pesan motivasi tidak ditemukan.' };
+  }
+  const before = store.motivations.length;
+  store.motivations = store.motivations.filter((m) => Number(m.id) !== numId);
+  if (store.motivations.length === before) return { status: 404, message: 'Pesan motivasi tidak ditemukan.' };
+  saveJsonStore();
+  return { status: 200, ok: true };
+}
+
 module.exports = {
   init,
   getQuestions,
@@ -741,5 +846,9 @@ module.exports = {
   getNextQuestionId,
   createQuestion,
   updateQuestion,
-  deleteQuestion
+  deleteQuestion,
+  getMotivations,
+  createMotivation,
+  updateMotivation,
+  deleteMotivation
 };

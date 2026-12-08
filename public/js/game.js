@@ -76,7 +76,13 @@ let reviewFilter = 'all';
 let smoothedX = null;
 let smoothedY = null;
 let lastVideoTime = -1;
-let questionDeck = [];
+let boxDeck = [];            // antrean 10 Mystery Box sesi ini: { type: 'question'|'motivation', data }
+let motivationPool = [];     // bank motivasi dari /api/motivations
+let modalType = null;        // 'quiz' | 'motivation' | null
+let currentMotivation = null;
+let resolvedBoxes = 0;       // box yang modalnya sudah ditutup
+let motivationRead = [];     // log motivasi yang sudah dibaca
+let motivationOpenedAt = 0;
 let audioCtx = null;
 let masterGain = null;
 let soundEnabled = true;
@@ -111,7 +117,17 @@ const RAMP_SECONDS = 210;     // detik sampai kesulitan maksimum
 const MAX_MYSTERY_BOXES = 10; // target Mystery Box per permainan
 const getDifficulty = () => Math.min(1, Math.max(0, (TOTAL_TIME - remaining) / RAMP_SECONDS));
 // Target nyata: tidak lebih dari jumlah soal yang tersedia di bank soal
-const getBoxTarget = () => Math.min(MAX_MYSTERY_BOXES, questions.length || MAX_MYSTERY_BOXES);
+const QUESTIONS_PER_SESSION = 5;
+const MOTIVATIONS_PER_SESSION = 5;
+const MOTIVATION_BONUS = 50;
+const getBoxTarget = () => QUESTIONS_PER_SESSION + MOTIVATIONS_PER_SESSION; // 10
+const FALLBACK_MOTIVATIONS = [
+  { id: null, indicator: 'Berpikir Kritis Sebelum Menyebarkan Informasi', message: 'Saring sebelum sharing, cek sumbernya dulu!' },
+  { id: null, indicator: 'Menolak Perundungan (Cyberbullying) dan Menghina', message: 'Satu sikap peduli bisa menghentikan luka yang tidak terlihat.' },
+  { id: null, indicator: 'Menjaga Privasi dan Keamanan Akun Digital', message: 'Jaga kata sandi seperti menjaga kunci rumahmu.' },
+  { id: null, indicator: 'Menggunakan Media Sosial untuk Tujuan Positif', message: 'Bagikan hal baik, karena jejak digitalmu mencerminkan dirimu.' },
+  { id: null, indicator: 'Mengatur Waktu Penggunaan Media Sosial secara Bijak', message: 'Kamu yang memegang kendali atas waktumu, bukan layarmu.' },
+];
 
 const cam = { x: 0, y: 5.2, lx: 0, ly: 1.1, fov: 57, roll: 0 };
 let cursorSX = null;
@@ -142,12 +158,47 @@ function disposeObject(obj) {
   });
 }
 
+function shuffle(arr) {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+// Ambil n item acak; bila bank kurang dari n, item diputar ulang (fallback aman)
+function pickN(list, n) {
+  if (!list.length) return [];
+  const out = [];
+  while (out.length < n) out.push(...shuffle(list));
+  return out.slice(0, n);
+}
+
+function buildBoxDeck() {
+  boxDeck = shuffle([
+    ...pickN(questions, QUESTIONS_PER_SESSION).map((data) => ({ type: 'question', data })),
+    ...pickN(motivationPool, MOTIVATIONS_PER_SESSION).map((data) => ({ type: 'motivation', data })),
+  ]);
+}
+
+function requeueBox(item) {
+  if (item) boxDeck.splice(Math.floor(Math.random() * (boxDeck.length + 1)), 0, item);
+}
+
 async function loadQuestions() {
   const r = await fetch('/api/questions', { cache: 'no-store' });
   if (!r.ok) throw new Error('Pertanyaan tidak dapat dimuat.');
   questions = await r.json();
   if (!questions.length) throw new Error('Bank pertanyaan belum tersedia di database.');
-  questionDeck = [...questions].sort(() => Math.random() - 0.5);
+  try {
+    const mr = await fetch('/api/motivations', { cache: 'no-store' });
+    motivationPool = mr.ok ? await mr.json() : [];
+  } catch (_) {
+    motivationPool = [];
+  }
+  if (!Array.isArray(motivationPool) || !motivationPool.length) motivationPool = FALLBACK_MOTIVATIONS;
+  buildBoxDeck();
 }
 
 function initAudio() {
@@ -426,15 +477,14 @@ function init3D() {
   });
   boxSys = createQuestionBoxes({
     laneX,
-    onHit: (q) => {
+    onHit: (item) => {
+      if (quizOpen) { requeueBox(item); return; } // dua box kena di frame yang sama
       boxes++;
       score += 25;
       sfx('box');
-      openQuestion(q);
+      openMysteryBox(item);
     },
-    onMiss: (q) => {
-      if (q) questionDeck.push(q);
-    },
+    onMiss: (item) => requeueBox(item),
   });
   obstSys = createObstacles({
     laneX,
@@ -516,6 +566,7 @@ async function startGame(useCamera) {
         audio: false,
       });
       video.srcObject = stream;
+      video.style.transform = 'scaleX(-1)';
       await video.play();
       setStatus('MEMUAT HAND TRACKING...', false);
 
@@ -613,6 +664,13 @@ function resetGame() {
     waves.reset();
   }
   answers = [];
+  resolvedBoxes = 0;
+  motivationRead = [];
+  currentMotivation = null;
+  modalType = null;
+  quizOpen = false;
+  $('motivationModal')?.classList.add('hidden');
+  if (questions.length) buildBoxDeck();
   spawnClock = 0;
   worldSpeed = WORLD_SPEED;
   action = 'run';
@@ -764,13 +822,13 @@ function pickFreeLane() {
 
 function spawnObject(diff = 0) {
   const roll = Math.random();
-  const needMoreBoxes = boxes + boxSys.pendingCount() < getBoxTarget() && questionDeck.length > 0;
+  const needMoreBoxes = boxes + boxSys.pendingCount() < getBoxTarget() && boxDeck.length > 0;
   // Selama box belum mencapai target dan belum ada box aktif di lintasan, prioritaskan spawn box
   const boxChance = needMoreBoxes && boxSys.pendingCount() === 0 ? 0.5 : 0.17;
   const coinCut = 0.53 - 0.16 * diff;
 
   if (needMoreBoxes && roll < boxChance) {
-    boxSys.spawn(pickFreeLane(), questionDeck.shift());
+    boxSys.spawn(pickFreeLane(), boxDeck.shift());
   } else if (roll < coinCut) {
     coinSys.spawnLine(pickFreeLane(), 3, 1.6);
   } else {
@@ -829,11 +887,92 @@ function updateCamera(dt, st) {
   }
 }
 
+function openMysteryBox(item) {
+  if (!item) return;
+  if (item.type === 'motivation') openMotivation(item.data);
+  else openQuestion(item.data);
+}
+
+function openMotivation(m) {
+  if (!m || quizOpen) return;
+  currentMotivation = m;
+  modalType = 'motivation';
+  quizOpen = true;
+  paused = true;
+  motivationOpenedAt = performance.now();
+  speedLines?.setVisible(false);
+  stopBgm();
+  syncBacksound();
+  cancelAnimationFrame(animationId);
+
+  $('motivationIndicator').textContent = m.indicator || 'PESAN MOTIVASI';
+  $('motivationQuote').textContent = `“${m.message || ''}”`;
+  $('motivationHint').textContent = cameraActive
+    ? 'Arahkan kursor tangan ke tombol dan tahan ±1 detik, atau gestur jempol 👍.'
+    : 'Klik tombol, atau tekan Enter / Spasi untuk melanjutkan.';
+  $('motivationModal').classList.remove('hidden');
+  stage.classList.add('quiz-active');
+  resetDwell();
+  dwellLockUntil = performance.now() + 700;
+  resetGesture(900);
+  setGestureBadge('continue');
+
+  const btn = $('motivationContinue');
+  btn.onclick = closeMotivation;
+  setTimeout(() => btn.focus({ preventScroll: true }), 30);
+}
+
+function closeMotivation() {
+  if (modalType !== 'motivation' || !currentMotivation) return;
+  const m = currentMotivation;
+  motivationRead.push({ id: m.id ?? null, indicator: m.indicator || '', message: m.message || '' });
+  score += MOTIVATION_BONUS;
+  try { sfx('select'); } catch (_) {}
+  flashHint(`+${MOTIVATION_BONUS} POIN SEMANGAT ⚡`);
+
+  stage.classList.remove('quiz-active');
+  resetDwell();
+  resetGesture(0);
+  setGestureBadge(null);
+  currentMotivation = null;
+  modalType = null;
+  quizOpen = false;
+  $('motivationModal').classList.add('hidden');
+  afterBoxResolved('LANJUTKAN!');
+}
+
+// Dipanggil setelah modal Pertanyaan/Motivasi ditutup: akhiri sesi bila 10 box selesai, kalau tidak lanjutkan loop
+function afterBoxResolved(statusText) {
+  resolvedBoxes++;
+  const target = getBoxTarget();
+  if (boxes >= target && resolvedBoxes >= target) {
+    endReason = 'MYSTERY_BOX_COMPLETE';
+    finishGame();
+    return;
+  }
+  setStatus(statusText || 'LANJUTKAN!', cameraActive);
+  paused = false;
+  speedLines?.setVisible(true);
+  lastTime = performance.now();
+  animationId = requestAnimationFrame(loop);
+  startBgm();
+  syncBacksound();
+}
+
+window.addEventListener('keydown', (e) => {
+  if (modalType !== 'motivation' || !quizOpen) return;
+  if (e.key !== 'Enter' && e.key !== ' ') return;
+  e.preventDefault();
+  if (performance.now() - motivationOpenedAt < 600) return; // cegah Spasi (lompat) langsung menutup modal
+  closeMotivation();
+});
+
 function openQuestion(q) {
   if (!q || quizOpen) return;
   currentQuestion = q;
   draftAnswer = null;
   quizOpen = true;
+  modalType = 'quiz';  
   paused = true;
   speedLines?.setVisible(false);
   stopBgm();
@@ -941,20 +1080,8 @@ function answerQuestion(option) {
     quizOpen = false;
     $('quizModal').classList.add('hidden');
 
-    // Mystery Box target tercapai & kuis terakhir dijawab -> akhiri game
-    if (boxes >= getBoxTarget() && answers.length >= getBoxTarget()) {
-      endReason = 'MYSTERY_BOX_COMPLETE';
-      finishGame();
-      return;
-    }
-
-    setStatus('JAWABAN TERSIMPAN · LANJUTKAN!', cameraActive);
-    paused = false;
-    speedLines?.setVisible(true);
-    lastTime = performance.now();
-    animationId = requestAnimationFrame(loop);
-    startBgm();
-    syncBacksound(); // lanjut main -> backsound lanjut
+    modalType = null;
+    afterBoxResolved('JAWABAN TERSIMPAN · LANJUTKAN!');
   };
 }
 
@@ -1075,7 +1202,9 @@ function quizHover(cx, cy, now) {
   let hit = null;
 
   if (now >= dwellLockUntil) {
-    const els = [...$('quizOptions').querySelectorAll('button:not(:disabled)'), $('continueGame')];
+    const els = modalType === 'motivation'
+      ? [$('motivationContinue')]
+      : [...$('quizOptions').querySelectorAll('button:not(:disabled)'), $('continueGame')];
     for (const el of els) {
       if (!el.getClientRects().length) continue;
       const b = el.getBoundingClientRect();
@@ -1140,9 +1269,8 @@ function setGestureBadge(phase) {
 }
 
 function updateGestureBadgeUI(code, pct) {
-  const bar = $('gestureBar');
-  const safePct = clamp((Number(pct) || 0) * 100, 0, 100);
-  if (bar) bar.style.width = `${safePct}%`;
+  const w = `${clamp((Number(pct) || 0) * 100, 0, 100)}%`;
+  [$('gestureBar'), $('motivationGestureBar')].forEach((b) => { if (b) b.style.width = w; });
 }
 
 function resetGesture(cooldownMs = 0) {
@@ -1237,6 +1365,10 @@ function classifyQuizGesture(lm) {
 }
 
 function fireQuizGesture(code, feedbackActive) {
+  if (modalType === 'motivation') {
+    if (code === 'CONTINUE') closeMotivation();
+    return;
+  }
   if (feedbackActive && code === 'CONTINUE') {
     const btn = $('continueGame');
     if (btn && !btn.disabled) btn.click();
@@ -1249,7 +1381,7 @@ function fireQuizGesture(code, feedbackActive) {
 }
 
 function updateQuizGesture(lm, now) {
-  const feedbackActive = !($('quizFeedback')?.classList.contains('hidden'));
+  const feedbackActive = modalType === 'motivation' ? true : !($('quizFeedback')?.classList.contains('hidden'));
   if (now < gestureCooldownUntil) {
     gestureCand = null;
     gestureSince = 0;
@@ -1411,7 +1543,7 @@ $('soundToggle').addEventListener('click', toggleSound);
 $('gameSoundToggle').addEventListener('click', toggleSound);
 
 $('pauseBtn').addEventListener('click', () => {
-  if (!running || gameEnded) return;
+  if (!running || gameEnded || quizOpen) return; // jangan resume loop saat modal terbuka
   paused = !paused;
   $('pauseBtn').textContent = paused ? '▶' : 'Ⅱ';
   speedLines?.setVisible(!paused && !quizOpen);
@@ -1483,7 +1615,7 @@ function finishGame() {
   const isComplete = endReason === 'MYSTERY_BOX_COMPLETE';
   const target = getBoxTarget();
   if (isComplete) {
-    $('resultGreeting').textContent = `Selamat, ${playerInfo.name}! Kamu telah menyelesaikan game ini dan menjawab pertanyaan quiz (${answers.length}/${target} Mystery Box)!`;
+    $('resultGreeting').textContent = `Selamat, ${playerInfo.name}! Kamu menyelesaikan ${target} Mystery Box: ${answers.length} pertanyaan dan ${motivationRead.length} pesan motivasi.`;
   } else {
     $('resultGreeting').textContent = `Hebat, ${playerInfo.name}! ${
       endReason === 'NYAWA HABIS'
@@ -1606,7 +1738,8 @@ $('reflectionForm').addEventListener('submit', async (e) => {
       wrongCount: answers.filter((a) => !a.isCorrect).length,
       durationSeconds: Math.max(0, Math.round(300 - remaining)),
       endReason,
-      answers: answers.map((a) => ({ questionId: a.questionId, selectedOption: a.selectedOption })),
+      answers: [...new Map(answers.map((a) => [a.questionId, a])).values()]
+        .map((a) => ({ questionId: a.questionId, selectedOption: a.selectedOption })),
       reflections,
     };
 
