@@ -87,6 +87,8 @@ let motivationPool = [];     // bank motivasi dari /api/motivations
 let modalType = null;        // 'quiz' | 'motivation' | null
 let currentMotivation = null;
 let resolvedBoxes = 0;       // box yang modalnya sudah ditutup
+let boxSeq = 0;              // penghitung id Mystery Box
+let guardBoxId = 0;          // id box yang modalnya sedang terbuka (0 = tidak ada)
 let motivationRead = [];     // log motivasi yang sudah dibaca
 let motivationOpenedAt = 0;
 let audioCtx = null;
@@ -123,10 +125,11 @@ const RAMP_SECONDS = 210;     // detik sampai kesulitan maksimum
 const MAX_MYSTERY_BOXES = 10; // target Mystery Box per permainan
 const getDifficulty = () => Math.min(1, Math.max(0, (TOTAL_TIME - remaining) / RAMP_SECONDS));
 // Target nyata: tidak lebih dari jumlah soal yang tersedia di bank soal
-const QUESTIONS_PER_SESSION = 5;
+const QUESTIONS_PER_SESSION = 10;
 const MOTIVATIONS_PER_SESSION = 5;
 const MOTIVATION_BONUS = 50;
-const getBoxTarget = () => QUESTIONS_PER_SESSION + MOTIVATIONS_PER_SESSION; // 10
+const GUARD_GAP = 12; // jarak Z maks (unit dunia, ±1,1 dtk pada kecepatan dasar 10.8) obstacle di depan box yang ikut dibersihkan
+const getBoxTarget = () => QUESTIONS_PER_SESSION + MOTIVATIONS_PER_SESSION; // 15
 const FALLBACK_MOTIVATIONS = [
   { id: null, indicator: 'Berpikir Kritis Sebelum Menyebarkan Informasi', message: 'Saring sebelum sharing, cek sumbernya dulu!' },
   { id: null, indicator: 'Menolak Perundungan (Cyberbullying) dan Menghina', message: 'Satu sikap peduli bisa menghentikan luka yang tidak terlihat.' },
@@ -483,11 +486,13 @@ function init3D() {
   });
   boxSys = createQuestionBoxes({
     laneX,
-    onHit: (item) => {
+    onHit: (item, info) => {
       if (quizOpen) { requeueBox(item); return; } // dua box kena di frame yang sama
       boxes++;
       score += 25;
       sfx('box');
+      guardBoxId = ++boxSeq;
+      obstSys.linkGuards(guardBoxId, info.lane, info.z, GUARD_GAP); // tandai obstacle dekat, sejalur
       openMysteryBox(item);
     },
     onMiss: (item) => requeueBox(item),
@@ -671,6 +676,7 @@ function resetGame() {
   }
   answers = [];
   resolvedBoxes = 0;
+  guardBoxId = 0;
   motivationRead = [];
   currentMotivation = null;
   modalType = null;
@@ -950,6 +956,7 @@ function closeMotivation() {
 
 // Dipanggil setelah modal Pertanyaan/Motivasi ditutup: akhiri sesi bila 10 box selesai, kalau tidak lanjutkan loop
 function afterBoxResolved(statusText) {
+  if (guardBoxId) { obstSys.clearGuarded(guardBoxId); guardBoxId = 0; }
   resolvedBoxes++;
   const target = getBoxTarget();
   if (boxes >= target && resolvedBoxes >= target) {

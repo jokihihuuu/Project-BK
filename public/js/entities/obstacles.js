@@ -543,6 +543,27 @@ export function createObstacles(o = {}) {
   }
   const isLaneClear = (lane, zMin, zMax) => !active.some(e => e.lane === lane && e.z + e.depth / 2 > zMin && e.z - e.depth / 2 < zMax);
 
+  /** Tandai obstacle sejalur yang ada di depan kotak (boxZ) dalam jarak maxGap sebagai "dijaga" kotak boxId. */
+  function linkGuards(boxId, lane, boxZ, maxGap = 12) {
+    let n = 0;
+    for (const e of active) {
+      if (e.lane !== lane || e.hit || e.guardedByBoxId) continue;
+      if (e.z - e.depth / 2 > boxZ) continue;                  // sudah di belakang kotak
+      if (boxZ - (e.z + e.depth / 2) > maxGap) continue;       // terlalu jauh dari kotak
+      e.guardedByBoxId = boxId; n++;
+    }
+    return n;
+  }
+  /** Bersihkan HANYA obstacle yang ditandai boxId: collider mati, berkedip 0,5 dtk lalu release() lewat update(). */
+  function clearGuarded(boxId) {
+    let n = 0;
+    for (const e of active) {
+      if (e.guardedByBoxId !== boxId || e.hit) continue;
+      e.hit = true; e.t = 0; n++;
+    }
+    return n;
+  }
+
   /** opt: { z, v (laju jalan unit/detik, ≥0) | move ('static'|'slow'|'medium'|'fast') }. Kendaraan diam dilarang di jalur tengah (lane 1). */
   function spawn(type, lane, opt = {}) {
     const meta = OBSTACLE_META[type];
@@ -597,7 +618,7 @@ export function createObstacles(o = {}) {
   }
   function reset() { for (let i = active.length - 1; i >= 0; i--) release(i); }
   function dispose() { reset(); disposeAll(disposables); group.removeFromParent(); }
-  return { group, spawn, spawnRandom, update, reset, dispose, count: () => active.length, meta: OBSTACLE_META, zFar, canPlace, isLaneClear, relOf, depthOf };
+  return { group, spawn, spawnRandom, update, reset, dispose, count: () => active.length, meta: OBSTACLE_META, zFar, canPlace, isLaneClear, relOf, depthOf, linkGuards, clearGuarded };
 }
 
 /* =====================================================================
