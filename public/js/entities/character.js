@@ -28,11 +28,16 @@ export const CHARACTER_SPEC = {
     skinF: [0xFCC8AC, 0xE8A28C], skinM: [0xFBBE8C, 0xE29A70],
     earF: [0xF0B898, 0xD98F72], earM: [0xE8A87F, 0xC98562],
     shirt: [0xF4F2FF, 0xCFCDEB], sole: [0xF4F3FA, 0xCFCDEB], soleD: [0xB9B6D0, 0x8F8CAE],
-    navy: [0x4B505C, 0x2F333C], navyD: [0x383C47, 0x22252C], navyHi: [0x7A808F, 0x555A68],      // aksen SMA: abu gelap (dasi, pita, sepatu, jam)
-    skirt: [0x8B909B, 0x5F6470], trouser: [0x8C919C, 0x5F6470], skirtBand: [0x7A7F8B, 0x4F535E], trouserHi: [0xA8ADB8, 0x7C818D],   // bawahan SMA: abu-abu
+    // SMA: putih + abu-abu
+    navy: [0x4B505C, 0x2F333C], navyD: [0x383C47, 0x22252C], navyHi: [0x7A808F, 0x555A68],
+    skirt: [0x8B909B, 0x5F6470], trouser: [0x8C919C, 0x5F6470], skirtBand: [0x7A7F8B, 0x4F535E], trouserHi: [0xA8ADB8, 0x7C818D],
     pack: [0x4A4F5C, 0x2C2F38], packD: [0x383C47, 0x22252C], packHi: [0x6A7080, 0x4A4F5C],
+    // SMP: putih + biru (navy / biru seragam)
+    smpNavy: [0x1D4ED8, 0x1E3A8A], smpNavyD: [0x172554, 0x0F172A], smpNavyHi: [0x60A5FA, 0x2563EB],
+    smpSkirt: [0x1E40AF, 0x172554], smpTrouser: [0x1E3A8A, 0x172554], smpSkirtBand: [0x1D4ED8, 0x1E3A8A], smpTrouserHi: [0x3B82F6, 0x1D4ED8],
+    smpPack: [0x1E3A8A, 0x172554], smpPackD: [0x172554, 0x0F172A], smpPackHi: [0x2563EB, 0x1D4ED8],
     hairF: [0x46291F, 0x2A1A18], hairM: [0x66391F, 0x3C2116], hairHi: [0x9A5429, 0x6A3519],
-    gold: [0xE8A818, 0xB07C0C], belt: [0x1A1A22, 0x0E0E14], silver: [0xC9CED8, 0x9AA0B0], blue: [0x5B6272, 0x3C4150],
+    gold: [0xE8A818, 0xB07C0C], belt: [0x1A1A22, 0x0E0E14], silver: [0xC9CED8, 0x9AA0B0], blue: [0x2563EB, 0x1D4ED8],
   },
   female: { headR: 0.2, jaw: 0.24, zS: 0.97, eyeTheta: 1.79, hairTheta: 1.2, shoulderX: 0.2 },
   male: { headR: 0.212, jaw: 0.12, zS: 0.96, eyeTheta: 1.92, hairTheta: 1.25, shoulderX: 0.215 },
@@ -178,6 +183,12 @@ const TORSO_M = [[0, -0.04], [0.15, -0.04], [0.152, 0.08], [0.17, 0.22], [0.19, 
 /* ---------------- builder ---------------- */
 export function buildCharacter(gender, ds, opts = {}) {
   const F = gender === 'female', G = CHARACTER_SPEC[gender], C = CHARACTER_SPEC.colors;
+  const isSmp = String(opts.jenjang || 'smp').toLowerCase() === 'smp';
+  const pickColor = (key) => {
+    if (!isSmp) return C[key];
+    const smpKey = 'smp' + key[0].toUpperCase() + key.slice(1);
+    return C[smpKey] || C[key];
+  };
   const { LU, LL, ANK, HIP_Y, CM_Y } = RIG;
   const comp = opts.lightComp ?? CHARACTER_SPEC.light.comp, depth = CHARACTER_SPEC.light.depth;
   const R = G.headR;
@@ -188,7 +199,7 @@ export function buildCharacter(gender, ds, opts = {}) {
   const M = key => {
     if (mats[key]) return mats[key];
     const ck = key === 'skin' ? (F ? 'skinF' : 'skinM') : key === 'hair' ? (F ? 'hairF' : 'hairM') : key === 'ear' ? (F ? 'earF' : 'earM') : key;
-    const [b, s] = C[ck], gm = gradient(b, s, depth);
+    const [b, s] = pickColor(ck), gm = gradient(b, s, depth);
     const m = new THREE.MeshToonMaterial({ color: new THREE.Color(b).multiplyScalar(comp), gradientMap: gm, toneMapped: false });
     if (key === 'skirt') m.side = THREE.DoubleSide;
     ds.push(gm, m); return (mats[key] = m);

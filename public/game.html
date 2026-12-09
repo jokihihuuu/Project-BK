@@ -549,17 +549,32 @@ var labelEl = $('selectedCharacterLabel'), imgEl = $('charPreviewImg');
   var LUNA_ON = BASE_TAB + 'bg-[#E83E8C] text-white shadow-[inset_0_3px_6px_rgba(255,255,255,0.25)]';
   var TAB_OFF = BASE_TAB + 'bg-white text-[#101B35] hover:bg-[#F4F7FC] shadow-[inset_0_2px_4px_rgba(16,27,53,0.08)]';
 
+  function readJenjang() {
+    try {
+      var raw = sessionStorage.getItem('cyberSmartPlayer');
+      if (raw) {
+        var p = JSON.parse(raw);
+        var g = String((p && p.grade) || '').toUpperCase();
+        if (g.indexOf('SMA') !== -1 || /\b(10|11|12)\b/.test(g)) return 'sma';
+        if (g.indexOf('SMP') !== -1 || /\b(7|8|9)\b/.test(g)) return 'smp';
+      }
+    } catch (e) {}
+    return 'smp';
+  }
+
+  var jenjang = readJenjang();
+
   var META = {
     male: {
       name: 'ARKA',
-      img: '/assets/arka.svg',
-      alt: 'Ilustrasi penuh karakter Arka',
+      img: '/assets/arka.' + jenjang + '.svg',
+      alt: 'Ilustrasi penuh karakter Arka (' + jenjang.toUpperCase() + ')',
       desc: 'Pelari penuh semangat yang sigap berpindah jalur dan melompati jebakan informasi palsu di dunia maya.'
     },
     female: {
       name: 'LUNA',
-      img: '/assets/luna.svg',
-      alt: 'Ilustrasi penuh karakter Luna',
+      img: '/assets/luna.' + jenjang + '.svg',
+      alt: 'Ilustrasi penuh karakter Luna (' + jenjang.toUpperCase() + ')',
       desc: 'Pelari cerdas dan lincah yang teliti menyaring berita hoaks serta menjaga keamanan jejak digital.'
     }
   };

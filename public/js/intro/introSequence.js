@@ -24,6 +24,15 @@ import { PLAYER_Z } from '../utils/geo.js';
 export const INTRO_DURATION = 9.0;
 const D = INTRO_DURATION, GATE_Z = 18;
 const C = { navy: 0x101B35, gate: 0x232B59, gateIn: 0x2F3A73, blue: 0x1677FF, gold: 0xFFD52A, cream: 0xFFF8E8, red: 0xE8372C, roof: 0xD9531E, wall: 0xF3D9BE, road: 0x6D6F7C, yard: 0xE9D1C3, white: 0xFFFFFF };
+const UNIFORM_PALETTE = {
+  smp: { bottom: 0x1E3A8A, acc: 0x1E3A8A, crowdLegs: 0x1E3A8A, crowdTint: 0xDBEAFE },
+  sma: { bottom: 0x64748B, acc: 0x475569, crowdLegs: 0x64748B, crowdTint: 0xE2E8F0 },
+};
+const normJenjang = v => {
+  const s = String(v || '').toUpperCase();
+  if (s.indexOf('SMA') !== -1 || /\b(10|11|12)\b/.test(s)) return 'sma';
+  return 'smp';
+};
 const SKIN = [0xF2C7A0, 0xE0AC7E, 0xC98B5E, 0xA66B43];
 const HAIR = [0x1B1410, 0x2A1B12, 0x3A2A20, 0x101B35, 0x4B2E1A];
 const BAGS = [0x1677FF, 0xE8372C, 0x101B35, 0xFFD52A, 0x6B4BD6, 0x24D8E8];
@@ -36,6 +45,8 @@ const pick = a => a[(Math.random() * a.length) | 0];
 
 export function createIntroSequence(ctx) {
   const { scene, camera, renderer, player, stage } = ctx;
+  const jenjang = normJenjang(ctx.jenjang);
+  const U = UNIFORM_PALETTE[jenjang];
   const ds = [];                                                       // semua yang harus di-dispose
   const keep = o => (ds.push(o), o);
   const root = new THREE.Group(); root.name = 'intro-scene';
@@ -163,21 +174,21 @@ export function createIntroSequence(ctx) {
     }
   }
 
-  /* ---------------- siswa NPC (low-poly, outline navy) ---------------- */
+/* ---------------- siswa NPC (low-poly, outline navy) ---------------- */
   function makeNpc(o) {
     const g = new THREE.Group(), legs = [], arms = [];
     for (const s of [-1, 1]) {
       const pv = new THREE.Group(); pv.position.set(s * 0.12, 0.8, 0); g.add(pv);
       if (o.female) { box(pv, 0.14, 0.8, 0.15, o.skin, 0, -0.4, 0); box(pv, 0.15, 0.22, 0.16, C.white, 0, -0.69, 0); }
-      else box(pv, 0.19, 0.8, 0.21, C.navy, 0, -0.4, 0, 0.03);
+      else box(pv, 0.19, 0.8, 0.21, U.bottom, 0, -0.4, 0, 0.03);
       box(pv, 0.18, 0.1, 0.3, 0x24242C, 0, -0.76, -0.05);
       legs.push(pv);
     }
-    if (o.female) mk(g, G.cyl, M(C.navy), 0.26, 0.4, 0.26, 0, 0.68, 0).scale.set(0.27, 0.36, 0.27);
+    if (o.female) mk(g, G.cyl, M(U.bottom), 0.26, 0.4, 0.26, 0, 0.68, 0).scale.set(0.27, 0.36, 0.27);
     const up = new THREE.Group(); up.position.y = 0.8; g.add(up);
     box(up, 0.5, 0.5, 0.28, C.white, 0, 0.27, 0, 0.035);
-    if (!o.female) box(up, 0.07, 0.3, 0.02, C.navy, 0, 0.3, -0.145);
-    else box(up, 0.2, 0.09, 0.02, C.navy, 0, 0.44, -0.145);
+    if (!o.female) box(up, 0.07, 0.3, 0.02, U.acc, 0, 0.3, -0.145);
+    else box(up, 0.2, 0.09, 0.02, U.acc, 0, 0.44, -0.145);
     box(up, 0.4, 0.46, 0.18, o.bag, 0, 0.28, 0.22, 0.03);
     for (const s of [-1, 1]) {
       const pv = new THREE.Group(); pv.position.set(s * 0.3, 0.48, 0); up.add(pv);
@@ -255,8 +266,8 @@ export function createIntroSequence(ctx) {
     const mkIM = (geo) => { const im = keep(new THREE.InstancedMesh(geo, white, N)); im.instanceMatrix.setUsage(THREE.DynamicDrawUsage); im.frustumCulled = false; root.add(im); return im; };
     const torso = mkIM(G.box), legs = mkIM(G.box), heads = mkIM(G.sph), col = new THREE.Color();
     slots.forEach((s, i) => {
-      torso.setColorAt(i, col.setHex(Math.random() < 0.12 ? 0xDCEBFF : C.white));
-      legs.setColorAt(i, col.setHex(C.navy));
+      torso.setColorAt(i, col.setHex(Math.random() < 0.12 ? U.crowdTint : C.white));
+      legs.setColorAt(i, col.setHex(U.crowdLegs));
       const r = Math.random();
       heads.setColorAt(i, col.setHex(r < 0.6 ? pick(HAIR) : r < 0.85 ? pick(SKIN) : C.white));
     });

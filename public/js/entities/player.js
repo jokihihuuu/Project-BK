@@ -145,7 +145,14 @@ export function createPlayer(options = {}) {
   const sharedDs = [], charDs = [];
   const floor = buildFloor(sharedDs); group.add(floor.group);
 
+const normJenjang = v => {
+    const s = String(v || '').toUpperCase();
+    if (s.indexOf('SMA') !== -1 || /\b(10|11|12)\b/.test(s)) return 'sma';
+    return 'smp';
+  };
+
   let rig = null, character = CHARACTERS.includes(o.character) ? o.character : 'male';
+  let jenjang = normJenjang(o.jenjang);
   const J = {}, T = {};
   const SP = { packP: mkSpring(), packR: mkSpring(), tieP: mkSpring(), tieR: mkSpring(), skP: mkSpring(), skR: mkSpring(), skF: mkSpring(), hairP: mkSpring(), bank: mkSpring(), yaw: mkSpring(), pony: [0, 1, 2].map(() => ({ p: mkSpring(), y: mkSpring() })) };
   const S = { lane: o.lane, x: o.laneX[o.lane], vel: { v: 0 }, vx: 0, vy: 0, prevBodyY: HIP_Y, phase: 0, time: 0, air: false, airT: 0, lead: 1, cut: false, jumpY: 0, landT: 0,
@@ -156,10 +163,11 @@ export function createPlayer(options = {}) {
     Object.values(SP).forEach(s => { if (s.x !== undefined) { s.x = 0; s.v = 0; } });
     SP.pony.forEach(p => { p.p.x = p.p.v = p.y.x = p.y.v = 0; });
   }
-  function setCharacter(g) {
+  function setCharacter(g, charOpts = {}) {
     if (!CHARACTERS.includes(g)) return character;
+    if (charOpts && charOpts.jenjang) jenjang = normJenjang(charOpts.jenjang);
     if (rig) { root.remove(rig.cm); disposeAll(charDs); charDs.length = 0; }
-    character = g; rig = buildCharacter(g, charDs, { faceTexture }); root.add(rig.cm);
+    character = g; rig = buildCharacter(g, charDs, { faceTexture, jenjang }); root.add(rig.cm);
     resetJoints(); S.expr = 'smile'; S.prevBodyY = HIP_Y; applyPose(0.016, 0, true);
     return character;
   }
@@ -316,6 +324,6 @@ export function createPlayer(options = {}) {
   }
   function dispose() { disposeAll(charDs); disposeAll(sharedDs); group.removeFromParent(); rig = null; }
 
-  setCharacter(character); reset();
-  return { group, setCharacter, get character() { return character; }, moveLeft, moveRight, jump, roll, setLane, hit, update, getHitBox, getState, reset, dispose };
+  setCharacter(character, { jenjang }); reset();
+  return { group, setCharacter, get character() { return character; }, get jenjang() { return jenjang; }, moveLeft, moveRight, jump, roll, setLane, hit, update, getHitBox, getState, reset, dispose };
 }

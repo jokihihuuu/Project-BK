@@ -15,10 +15,16 @@ let speedLines;
 let gestures = null;
 let introSeq = null;
 
+const getJenjang = () => {
+  const g = String(playerInfo?.grade || '').toUpperCase();
+  if (g.indexOf('SMA') !== -1 || /\b(10|11|12)\b/.test(g)) return 'sma';
+  return 'smp';
+};
+
 window.addEventListener('cyber-character', (e) => {
   selectedCharacter = e.detail;
   saveCharacter(selectedCharacter);
-  if (player) player.setCharacter(selectedCharacter);
+  if (player) player.setCharacter(selectedCharacter, { jenjang: getJenjang() });
 });
 
 const $ = (id) => document.getElementById(id);
@@ -525,7 +531,7 @@ function init3D() {
   coinGeometry = new THREE.TorusGeometry(0.36, 0.12, 10, 24);
   boxGeometry = new THREE.BoxGeometry(0.85, 0.85, 0.85);
 
-  player = createPlayer({ character: selectedCharacter, laneX });
+  player = createPlayer({ character: selectedCharacter, jenjang: getJenjang(), laneX });
   scene.add(player.group);
 
   resize3D();
@@ -701,6 +707,7 @@ async function playIntro() {
     camera: gameCamera,
     renderer,
     player,
+    jenjang: getJenjang(),
     laneX,
     stage,
     layer: $('introLayer'),
